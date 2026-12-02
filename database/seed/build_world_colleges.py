@@ -45,7 +45,7 @@ GLOBAL_EXPANSION = [
     ("University of Oxford", "Oxford", "England", "United Kingdom", "Public University", ["Oxford"]),
     ("University of Cambridge", "Cambridge", "England", "United Kingdom", "Public University", ["Cambridge"]),
     ("Imperial College London", "London", "England", "United Kingdom", "Public University", ["Imperial"]),
-    ("University College London (UCL)", "London", "England", "United Kingdom", ["UCL"]),
+    ("University College London (UCL)", "London", "England", "United Kingdom", "Public University", ["UCL"]),
     ("University of Edinburgh", "Edinburgh", "Scotland", "United Kingdom", "Public University", ["Edinburgh"]),
     # Canada
     ("University of Toronto", "Toronto", "Ontario", "Canada", "Public University", ["UofT"]),
