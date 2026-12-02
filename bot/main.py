@@ -18,6 +18,7 @@ from bot.handlers.start import router as start_router
 from config.settings import get_settings
 from database.connection import check_database_health, get_db_session, init_db
 from database.seed.seed_data import seed_base_metadata, seed_colleges_from_json
+from services.colleges import refresh_college_cache
 
 # Force IPv4 DNS resolution on Windows to avoid IPv6 Telegram API timeout hangs
 _orig_getaddrinfo = socket.getaddrinfo
@@ -49,8 +50,10 @@ async def bootstrap_database() -> None:
     async with get_db_session() as session:
         await seed_base_metadata(session)
         added = await seed_colleges_from_json(session)
-        if added:
-            logging.getLogger("decentralised_network").info("Seeded %d global colleges.", added)
+        total = await refresh_college_cache(session)
+        logging.getLogger("decentralised_network").info(
+            "College cache warmed (%d colleges; newly seeded: %d).", total, added
+        )
 
 
 async def run_polling() -> None:

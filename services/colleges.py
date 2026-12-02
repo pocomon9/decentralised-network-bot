@@ -15,12 +15,51 @@ STATUS_LABELS = {
     "RECRUITMENT_REOPENED": "Recruitment Reopened",
 }
 
+# In-memory hierarchy cache for instant Country -> State -> City -> College browsing
+_COLLEGE_TREE_CACHE: dict[str, dict[str, dict[str, list[College]]]] = {}
+
+
+async def refresh_college_cache(session: AsyncSession) -> int:
+    """Load all non-deleted colleges into an in-memory Country -> State -> City tree."""
+    global _COLLEGE_TREE_CACHE
+    rows = (
+        await session.execute(
+            select(College)
+            .where(College.deleted_at.is_(None))
+            .order_by(College.country.asc(), College.state.asc(), College.city.asc(), College.official_name.asc())
+        )
+    ).scalars().all()
+    tree: dict[str, dict[str, dict[str, list[College]]]] = {}
+    for c in rows:
+        tree.setdefault(c.country, {}).setdefault(c.state, {}).setdefault(c.city, []).append(c)
+    _COLLEGE_TREE_CACHE = tree
+    return len(rows)
+
+
+def get_cached_countries() -> list[str]:
+    return sorted(_COLLEGE_TREE_CACHE.keys())
+
+
+def get_cached_states(country: str) -> list[str]:
+    return sorted(_COLLEGE_TREE_CACHE.get(country, {}).keys())
+
+
+def get_cached_cities(country: str, state: str) -> list[str]:
+    return sorted(_COLLEGE_TREE_CACHE.get(country, {}).get(state, {}).keys())
+
+
+def get_cached_colleges(country: str, state: str, city: str, offset: int = 0, limit: int = 10) -> tuple[list[College], int]:
+    items = _COLLEGE_TREE_CACHE.get(country, {}).get(state, {}).get(city, [])
+    return items[offset : offset + limit], len(items)
+
 
 def normalize_college_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
 
 
 async def list_countries(session: AsyncSession) -> list[str]:
+    if _COLLEGE_TREE_CACHE:
+        return get_cached_countries()
     rows = (
         await session.execute(
             select(distinct(College.country))
@@ -32,6 +71,8 @@ async def list_countries(session: AsyncSession) -> list[str]:
 
 
 async def list_states_by_country(session: AsyncSession, country: str) -> list[str]:
+    if _COLLEGE_TREE_CACHE and country in _COLLEGE_TREE_CACHE:
+        return get_cached_states(country)
     rows = (
         await session.execute(
             select(distinct(College.state))
@@ -46,6 +87,8 @@ async def list_states_by_country(session: AsyncSession, country: str) -> list[st
 
 
 async def list_cities_by_state(session: AsyncSession, country: str, state: str) -> list[str]:
+    if _COLLEGE_TREE_CACHE and state in _COLLEGE_TREE_CACHE.get(country, {}):
+        return get_cached_cities(country, state)
     rows = (
         await session.execute(
             select(distinct(College.city))
@@ -63,6 +106,8 @@ async def list_cities_by_state(session: AsyncSession, country: str, state: str) 
 async def list_colleges_by_city(
     session: AsyncSession, country: str, state: str, city: str, offset: int = 0, limit: int = 10
 ) -> tuple[list[College], int]:
+    if _COLLEGE_TREE_CACHE and city in _COLLEGE_TREE_CACHE.get(country, {}).get(state, {}):
+        return get_cached_colleges(country, state, city, offset=offset, limit=limit)
     base_where = (
         College.deleted_at.is_(None),
         func.lower(College.country) == country.strip().lower(),
