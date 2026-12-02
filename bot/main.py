@@ -12,6 +12,7 @@ from bot.handlers.admin import router as admin_router
 from bot.handlers.colleges import router as colleges_router
 from bot.handlers.info import router as info_router
 from bot.handlers.leadership import router as leadership_router
+from bot.handlers.logtst_bridge import logtst_router
 from bot.handlers.registration import router as registration_router
 from bot.handlers.start import router as start_router
 from config.settings import get_settings
@@ -74,12 +75,29 @@ async def run_polling() -> None:
     )
     dp = create_dispatcher()
 
+    tasks = []
+    await bot.delete_webhook(drop_pending_updates=False)
+    tasks.append(dp.start_polling(bot))
+
+    admin_bot = None
+    if settings.admin_bot_token:
+        admin_bot = Bot(
+            token=settings.admin_bot_token,
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+        )
+        admin_dp = Dispatcher(storage=MemoryStorage())
+        admin_dp.include_router(logtst_router)
+        await admin_bot.delete_webhook(drop_pending_updates=False)
+        tasks.append(admin_dp.start_polling(admin_bot))
+        logger.info("Starting @Logtst_bot Admin Terminal in polling mode...")
+
     logger.info("Starting Decentralised Network bot in polling mode...")
     try:
-        await bot.delete_webhook(drop_pending_updates=False)
-        await dp.start_polling(bot)
+        await asyncio.gather(*tasks)
     finally:
         await bot.session.close()
+        if admin_bot is not None:
+            await admin_bot.session.close()
 
 
 if __name__ == "__main__":

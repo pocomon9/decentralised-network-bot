@@ -24,7 +24,6 @@ def test_main_menu_keyboard_has_all_required_buttons():
         "Join Network",
         "Campus Leadership",
         "Find My College",
-        "Explore Communities",
         "My Referrals",
         "My Community",
         "Opportunities",
@@ -33,7 +32,7 @@ def test_main_menu_keyboard_has_all_required_buttons():
         "Help & Support",
     ]
     assert labels == expected
-    assert len(MAIN_MENU_ITEMS) == 10
+    assert len(MAIN_MENU_ITEMS) == 9
 
 
 def test_back_to_menu_keyboard():

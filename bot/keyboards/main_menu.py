@@ -6,7 +6,6 @@ MAIN_MENU_ITEMS = [
     ("Join Network", "menu:join_network"),
     ("Campus Leadership", "menu:campus_leadership"),
     ("Find My College", "menu:find_college"),
-    ("Explore Communities", "menu:explore_communities"),
     ("My Referrals", "menu:my_referrals"),
     ("My Community", "menu:my_community"),
     ("Opportunities", "menu:opportunities"),

@@ -45,6 +45,43 @@ async def list_states_by_country(session: AsyncSession, country: str) -> list[st
     return list(rows)
 
 
+async def list_cities_by_state(session: AsyncSession, country: str, state: str) -> list[str]:
+    rows = (
+        await session.execute(
+            select(distinct(College.city))
+            .where(
+                College.deleted_at.is_(None),
+                func.lower(College.country) == country.strip().lower(),
+                func.lower(College.state) == state.strip().lower(),
+            )
+            .order_by(College.city.asc())
+        )
+    ).scalars().all()
+    return list(rows)
+
+
+async def list_colleges_by_city(
+    session: AsyncSession, country: str, state: str, city: str, offset: int = 0, limit: int = 10
+) -> tuple[list[College], int]:
+    base_where = (
+        College.deleted_at.is_(None),
+        func.lower(College.country) == country.strip().lower(),
+        func.lower(College.state) == state.strip().lower(),
+        func.lower(College.city) == city.strip().lower(),
+    )
+    total = (await session.execute(select(func.count(College.id)).where(*base_where))).scalar_one()
+    items = (
+        await session.execute(
+            select(College)
+            .where(*base_where)
+            .order_by(College.official_name.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+    ).scalars().all()
+    return list(items), total
+
+
 async def list_colleges_by_state(
     session: AsyncSession, country: str, state: str, offset: int = 0, limit: int = 10
 ) -> tuple[list[College], int]:
