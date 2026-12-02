@@ -1,0 +1,64 @@
+import asyncio
+import logging
+import socket
+import sys
+
+from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.fsm.storage.memory import MemoryStorage
+
+from bot.handlers.start import router as start_router
+from config.settings import get_settings
+from database.connection import check_database_health
+
+# Force IPv4 DNS resolution on Windows to avoid IPv6 Telegram API timeout hangs
+_orig_getaddrinfo = socket.getaddrinfo
+
+
+def _getaddrinfo_ipv4(host, port, family=0, type=0, proto=0, flags=0):
+    return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+
+
+if sys.platform.startswith("win"):
+    socket.getaddrinfo = _getaddrinfo_ipv4
+
+
+def create_dispatcher() -> Dispatcher:
+    """Create and configure the Aiogram Dispatcher with all Phase 1 routers."""
+    dp = Dispatcher(storage=MemoryStorage())
+    dp.include_router(start_router)
+    return dp
+
+
+async def run_polling() -> None:
+    """Start the bot in long-polling mode for local development."""
+    settings = get_settings()
+    logging.basicConfig(
+        level=getattr(logging, settings.log_level.upper(), logging.INFO),
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
+    logger = logging.getLogger("decentralised_network")
+
+    if not settings.bot_token:
+        raise RuntimeError("BOT_TOKEN is not set. Copy .env.example to .env and set BOT_TOKEN.")
+
+    db_ok, db_msg = await check_database_health()
+    logger.info("Database check: %s (%s)", "OK" if db_ok else "NOT READY", db_msg)
+
+    bot = Bot(
+        token=settings.bot_token,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
+    dp = create_dispatcher()
+
+    logger.info("Starting Decentralised Network bot in polling mode...")
+    try:
+        await bot.delete_webhook(drop_pending_updates=False)
+        await dp.start_polling(bot)
+    finally:
+        await bot.session.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(run_polling())
