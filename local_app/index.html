@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decentralised Network — Local Management Console</title>
+  <style>
+    :root { --bg: #07140e; --card: #0e2218; --border: #1e4231; --accent: #22c55e; --text: #ecfdf5; --muted: #86efac; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat .val { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat .lbl { font-size: 12px; color: #a7f3d0; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    button { background: var(--accent); color: #052e16; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #14532d; color: var(--text); border: 1px solid var(--border); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    input, select { background: #05100b; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 8px 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
+    #toast { position: fixed; bottom: 20px; right: 20px; background: #14532d; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Decentralised Network — Local Management App</h1>
+  <div class="sub">Localhost-only (127.0.0.1:4444) • Private GitHub Sync & Database Editor</div>
+
+  <div class="grid" id="stats"></div>
+
+  <div class="bar">
+    <button onclick="loadData()">Refresh Data</button>
+    <button class="sec" onclick="doAction('sync_github', {})">Sync to Private GitHub Repo</button>
+    <button class="sec" onclick="doAction('ping_logtst', {message: 'Local Admin App status check OK'})">Send @Logtst_bot Ping</button>
+  </div>
+
+  <div class="panel">
+    <h3>Add College</h3>
+    <div class="row">
+      <input id="c_name" placeholder="Official College Name" />
+      <input id="c_city" placeholder="City" />
+      <input id="c_state" placeholder="State" />
+      <input id="c_country" placeholder="Country" />
+      <button onclick="addCollege()">Add College</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Colleges (Latest 100)</h3>
+    <table id="colleges_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Pending & Recent Applications</h3>
+    <table id="apps_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Referrals</h3>
+    <table id="refs_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Registered Members</h3>
+    <table id="users_tbl"></table>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 3000);
+    }
+
+    async function doAction(action, payload) {
+      const res = await fetch('/api/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, payload })
+      });
+      const data = await res.json();
+      toast(data.message || 'Done');
+      loadData();
+    }
+
+    async function addCollege() {
+      await doAction('add_college', {
+        official_name: document.getElementById('c_name').value,
+        city: document.getElementById('c_city').value,
+        state: document.getElementById('c_state').value,
+        country: document.getElementById('c_country').value,
+      });
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/overview');
+      const d = await res.json();
+
+      document.getElementById('stats').innerHTML = Object.entries(d.stats).map(([k, v]) =>
+        `<div class="stat"><div class="val">${v}</div><div class="lbl">${k.toUpperCase()}</div></div>`
+      ).join('');
+
+      document.getElementById('colleges_tbl').innerHTML =
+        '<tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th><th>Action</th></tr>' +
+        d.colleges.map(c => `<tr>
+          <td>${c.college_code}</td><td>${c.official_name}</td>
+          <td>${c.city}, ${c.state}, ${c.country}</td><td>${c.branch_status}</td>
+          <td><button class="sec" onclick="doAction('update_college_status', {id:'${c.id}', branch_status:'RECRUITMENT_REOPENED'})">Reopen</button></td>
+        </tr>`).join('');
+
+      document.getElementById('apps_tbl').innerHTML =
+        '<tr><th>ID</th><th>Status</th><th>Motivation</th><th>Action</th></tr>' +
+        d.applications.map(a => `<tr>
+          <td>${a.id.slice(0,8)}</td><td>${a.status}</td><td>${a.motivation}</td>
+          <td><button onclick="doAction('approve_application', {id:'${a.id}'})">Approve</button></td>
+        </tr>`).join('');
+
+      document.getElementById('refs_tbl').innerHTML =
+        '<tr><th>ID</th><th>Status</th><th>Reason</th><th>Action</th></tr>' +
+        d.referrals.map(r => `<tr>
+          <td>${r.id.slice(0,8)}</td><td>${r.status}</td><td>${r.flag_reason || '-'}</td>
+          <td>
+            <button onclick="doAction('review_referral', {id:'${r.id}', decision:'SUCCESSFUL'})">Verify</button>
+            <button class="sec" onclick="doAction('review_referral', {id:'${r.id}', decision:'REJECTED'})">Reject</button>
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('users_tbl').innerHTML =
+        '<tr><th>Member ID</th><th>Name</th><th>College</th><th>Role</th></tr>' +
+        d.users.map(u => `<tr><td>${u.member_id}</td><td>${u.full_name}</td><td>${u.college}</td><td>${u.role}</td></tr>`).join('');
+    }
+    loadData();
+  </script>
+</body>
+</html>

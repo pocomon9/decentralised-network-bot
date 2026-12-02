@@ -1,5 +1,7 @@
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
+from aiogram.filters.command import CommandObject
+from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from bot.keyboards.main_menu import build_back_to_menu_keyboard, build_main_menu_keyboard
@@ -16,22 +18,13 @@ WELCOME_TEXT = (
     "<i>Your campus. Your community. One connected network.</i>"
 )
 
-PHASE_NOTICE = {
-    "menu:join_network": "Student Registration (Phase 2) is scheduled next. Your onboarding flow will be enabled here.",
-    "menu:campus_leadership": "Campus Leadership Nominee System (Phase 3) is scheduled next.",
-    "menu:find_college": "Find My College (Phase 3) will let you search by Country -> State -> College.",
-    "menu:explore_communities": "Community Directory (Phase 5) is scheduled in an upcoming phase.",
-    "menu:my_referrals": "Referral Dashboard (Phase 4) is scheduled in an upcoming phase.",
-    "menu:my_community": "My Community Management (Phase 5) is scheduled in an upcoming phase.",
-    "menu:opportunities": "Opportunities & Hackathons (Phase 8) is scheduled in an upcoming phase.",
-    "menu:guidelines": "Guidelines & Policies (Phase 6) is scheduled in an upcoming phase.",
-    "menu:my_profile": "My Profile (Phase 2) is scheduled next.",
-}
-
 
 @router.message(CommandStart())
-async def cmd_start(message: Message) -> None:
-    """Handle /start and display the Decentralised Network welcome screen and main menu."""
+async def cmd_start(message: Message, command: CommandObject, state: FSMContext) -> None:
+    """Handle /start (including referral deep links) and display Main Menu."""
+    if command.args:
+        await state.update_data(referral_code_used=command.args.strip().upper())
+
     await message.answer(
         WELCOME_TEXT,
         reply_markup=build_main_menu_keyboard(),
@@ -60,8 +53,14 @@ async def cmd_help(message: Message) -> None:
 
 
 @router.callback_query(F.data == "menu:home")
-async def cb_home(callback: CallbackQuery) -> None:
-    """Return to the main menu."""
+async def cb_home(callback: CallbackQuery, state: FSMContext) -> None:
+    """Return to the main menu cleanly."""
+    current = await state.get_data()
+    ref_code = current.get("referral_code_used")
+    await state.clear()
+    if ref_code:
+        await state.update_data(referral_code_used=ref_code)
+
     if callback.message:
         await callback.message.edit_text(
             WELCOME_TEXT,
@@ -88,18 +87,5 @@ async def cb_help_support(callback: CallbackQuery) -> None:
             reply_markup=build_back_to_menu_keyboard(),
             parse_mode="HTML",
             disable_web_page_preview=True,
-        )
-    await callback.answer()
-
-
-@router.callback_query(F.data.in_(set(PHASE_NOTICE.keys())))
-async def cb_upcoming_phase_notice(callback: CallbackQuery) -> None:
-    """Provide honest status for modules scheduled in upcoming phases."""
-    notice = PHASE_NOTICE.get(callback.data or "", "This module is scheduled in an upcoming phase.")
-    if callback.message:
-        await callback.message.edit_text(
-            f"<b>Module Status</b>\n\n{notice}",
-            reply_markup=build_back_to_menu_keyboard(),
-            parse_mode="HTML",
         )
     await callback.answer()

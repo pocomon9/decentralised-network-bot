@@ -1,0 +1,72 @@
+from aiogram.fsm.state import State, StatesGroup
+
+
+class RegistrationStates(StatesGroup):
+    consent = State()
+    full_name = State()
+    age = State()
+    country = State()
+    state = State()
+    city = State()
+    college = State()
+    course = State()
+    admission_year = State()
+    graduation_year = State()
+    academic_year = State()
+    department = State()
+    skills = State()
+    email = State()
+    confirm = State()
+
+
+class CollegeSearchStates(StatesGroup):
+    waiting_query = State()
+    unlisted_name = State()
+    unlisted_city = State()
+    unlisted_state = State()
+    unlisted_country = State()
+
+
+class NomineeStates(StatesGroup):
+    motivation = State()
+    community_name = State()
+    community_desc = State()
+    platform = State()
+    invite_link = State()
+    member_count = State()
+    activities = State()
+    confirm = State()
+
+
+class TeamMemberStates(StatesGroup):
+    full_name = State()
+    department = State()
+    preferred_role = State()
+    skills = State()
+    consent = State()
+
+
+class SafetyReportStates(StatesGroup):
+    category = State()
+    description = State()
+    confirm = State()
+
+
+class ProfileEditStates(StatesGroup):
+    course = State()
+    academic_year = State()
+    department = State()
+
+
+class AdminStates(StatesGroup):
+    broadcast_audience = State()
+    broadcast_title = State()
+    broadcast_body = State()
+    opp_category = State()
+    opp_title = State()
+    opp_desc = State()
+    opp_eligibility = State()
+    opp_reg = State()
+    opp_dates = State()
+    decision_reason = State()
+    add_college_info = State()

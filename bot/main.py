@@ -8,9 +8,15 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
 
+from bot.handlers.admin import router as admin_router
+from bot.handlers.colleges import router as colleges_router
+from bot.handlers.info import router as info_router
+from bot.handlers.leadership import router as leadership_router
+from bot.handlers.registration import router as registration_router
 from bot.handlers.start import router as start_router
 from config.settings import get_settings
-from database.connection import check_database_health
+from database.connection import check_database_health, get_db_session, init_db
+from database.seed.seed_data import seed_base_metadata, seed_colleges_from_json
 
 # Force IPv4 DNS resolution on Windows to avoid IPv6 Telegram API timeout hangs
 _orig_getaddrinfo = socket.getaddrinfo
@@ -25,14 +31,29 @@ if sys.platform.startswith("win"):
 
 
 def create_dispatcher() -> Dispatcher:
-    """Create and configure the Aiogram Dispatcher with all Phase 1 routers."""
+    """Create and configure the Aiogram Dispatcher with all routers."""
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(start_router)
+    dp.include_router(registration_router)
+    dp.include_router(colleges_router)
+    dp.include_router(leadership_router)
+    dp.include_router(info_router)
+    dp.include_router(admin_router)
     return dp
 
 
+async def bootstrap_database() -> None:
+    """Initialize tables and idempotently seed roles, policies, and global colleges."""
+    await init_db()
+    async with get_db_session() as session:
+        await seed_base_metadata(session)
+        added = await seed_colleges_from_json(session)
+        if added:
+            logging.getLogger("decentralised_network").info("Seeded %d global colleges.", added)
+
+
 async def run_polling() -> None:
-    """Start the bot in long-polling mode for local development."""
+    """Start the bot in long-polling mode."""
     settings = get_settings()
     logging.basicConfig(
         level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -43,6 +64,7 @@ async def run_polling() -> None:
     if not settings.bot_token:
         raise RuntimeError("BOT_TOKEN is not set. Copy .env.example to .env and set BOT_TOKEN.")
 
+    await bootstrap_database()
     db_ok, db_msg = await check_database_health()
     logger.info("Database check: %s (%s)", "OK" if db_ok else "NOT READY", db_msg)
 
