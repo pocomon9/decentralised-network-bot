@@ -1,4 +1,5 @@
 from aiogram import F, Router
+from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy import select
@@ -175,15 +176,22 @@ async def msg_age(message: Message, state: FSMContext) -> None:
     )
 
 
-@router.callback_query(RegistrationStates.country, F.data.startswith("regcp:"))
+@router.callback_query(
+    StateFilter(RegistrationStates.country, RegistrationStates.state),
+    F.data.startswith("regcp:"),
+)
 async def cb_reg_country_page(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     page = int(callback.data.split(":", 1)[1])
     await _render_country_picker(callback, state, page=page)
-    await callback.answer()
 
 
-@router.callback_query(RegistrationStates.country, F.data.startswith("regc:"))
+@router.callback_query(
+    StateFilter(RegistrationStates.country, RegistrationStates.state, RegistrationStates.city),
+    F.data.startswith("regc:"),
+)
 async def cb_reg_country_select(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     _, cidx_str, page_str = callback.data.split(":", 2)
     cidx, page = int(cidx_str), int(page_str)
     data = await state.get_data()
@@ -214,17 +222,14 @@ async def cb_reg_country_select(callback: CallbackQuery, state: FSMContext) -> N
             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
             parse_mode="HTML",
         )
-    await callback.answer()
 
 
-@router.callback_query(RegistrationStates.state, F.data.startswith("regcp:"))
-async def cb_back_to_countries(callback: CallbackQuery, state: FSMContext) -> None:
-    await _render_country_picker(callback, state, page=0)
-    await callback.answer()
-
-
-@router.callback_query(RegistrationStates.state, F.data.startswith("regs:"))
+@router.callback_query(
+    StateFilter(RegistrationStates.state, RegistrationStates.city, RegistrationStates.college),
+    F.data.startswith("regs:"),
+)
 async def cb_reg_state_select(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     _, sidx_str, page_str = callback.data.split(":", 2)
     sidx, page = int(sidx_str), int(page_str)
     data = await state.get_data()
@@ -259,17 +264,14 @@ async def cb_reg_state_select(callback: CallbackQuery, state: FSMContext) -> Non
             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
             parse_mode="HTML",
         )
-    await callback.answer()
 
 
-@router.callback_query(RegistrationStates.city, F.data.startswith("regc:"))
-async def cb_back_to_states_from_city(callback: CallbackQuery, state: FSMContext) -> None:
-    await state.set_state(RegistrationStates.country)
-    await cb_reg_country_select(callback, state)
-
-
-@router.callback_query(RegistrationStates.city, F.data.startswith("regct:"))
+@router.callback_query(
+    StateFilter(RegistrationStates.city, RegistrationStates.college),
+    F.data.startswith("regct:"),
+)
 async def cb_reg_city_select(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     _, ctidx_str, page_str = callback.data.split(":", 2)
     ctidx, page = int(ctidx_str), int(page_str)
     data = await state.get_data()
@@ -302,7 +304,6 @@ async def cb_reg_city_select(callback: CallbackQuery, state: FSMContext) -> None
             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
             parse_mode="HTML",
         )
-    await callback.answer()
 
 
 @router.callback_query(RegistrationStates.college, F.data.startswith("regs:"))
