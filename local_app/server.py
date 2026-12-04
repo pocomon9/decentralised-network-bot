@@ -259,6 +259,16 @@ async def handle_mutation(action: str, payload: dict) -> dict:
         if action == "update_college_status":
             c = (await session.execute(select(College).where(College.id == payload["id"]))).scalar_one()
             c.branch_status = payload["branch_status"]
+            if c.branch_status in {"AVAILABLE", "RECRUITMENT_REOPENED", "INACTIVE"}:
+                active_branches = (
+                    await session.execute(
+                        select(Branch).where(Branch.college_id == c.id, Branch.is_active.is_(True))
+                    )
+                ).scalars().all()
+                for b in active_branches:
+                    b.is_active = False
+                    b.status = "INACTIVE"
+                    b.ended_at = datetime.now(timezone.utc)
             await session.commit()
             await refresh_college_cache(session)
             return {"ok": True, "message": "College status updated"}
@@ -276,15 +286,32 @@ async def handle_mutation(action: str, payload: dict) -> dict:
             app.review_reason = reason
             app.reviewed_at = datetime.now(timezone.utc)
             col = (await session.execute(select(College).where(College.id == app.college_id))).scalar_one_or_none()
-            if col and col.branch_status == "NOMINEE_UNDER_REVIEW":
+            if col:
                 col.branch_status = "AVAILABLE"
+            active_branches = (
+                await session.execute(
+                    select(Branch).where(Branch.college_id == app.college_id, Branch.is_active.is_(True))
+                )
+            ).scalars().all()
+            for b in active_branches:
+                b.is_active = False
+                b.status = "INACTIVE"
+                b.ended_at = datetime.now(timezone.utc)
             if app.community_id:
                 cm = (await session.execute(select(Community).where(Community.id == app.community_id))).scalar_one_or_none()
                 if cm:
                     cm.status = "REJECTED"
             await record_audit_log(session, admin_id, "REJECT_APPLICATION", "application", app.id, reason)
             await session.commit()
+            await refresh_college_cache(session)
             return {"ok": True, "message": "Application rejected and college reopened."}
+
+        if action == "delete_application":
+            app = (await session.execute(select(Application).where(Application.id == payload["id"]))).scalar_one()
+            await session.delete(app)
+            await record_audit_log(session, admin_id, "DELETE_APPLICATION", "application", payload["id"], "Deleted from console")
+            await session.commit()
+            return {"ok": True, "message": "Application removed."}
 
         if action == "add_member":
             u = await register_student(
@@ -323,10 +350,23 @@ async def handle_mutation(action: str, payload: dict) -> dict:
             u = (await session.execute(select(User).where(User.id == payload["id"]))).scalar_one()
             u.deleted_at = datetime.now(timezone.utc)
             u.is_active = False
+            u.telegram_user_id = -int(datetime.now(timezone.utc).timestamp() * 1000)
+            # Deactivate any active branch led by this member and reopen the college
+            led_branches = (
+                await session.execute(select(Branch).where(Branch.leader_user_id == u.id, Branch.is_active.is_(True)))
+            ).scalars().all()
+            for b in led_branches:
+                b.is_active = False
+                b.status = "INACTIVE"
+                b.ended_at = datetime.now(timezone.utc)
+                col = (await session.execute(select(College).where(College.id == b.college_id))).scalar_one_or_none()
+                if col:
+                    col.branch_status = "AVAILABLE"
             await record_audit_log(
                 session, admin_id, "REMOVE_MEMBER", "user", u.id, f"Removed {u.member_id} ({u.full_name})"
             )
             await session.commit()
+            await refresh_college_cache(session)
             return {"ok": True, "message": f"Removed {u.full_name}"}
 
         if action == "review_referral":

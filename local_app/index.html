@@ -43,7 +43,13 @@
   </div>
 
   <div class="panel">
-    <h3>Pending &amp; Recent Campus Leader Applications</h3>
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <h3 style="margin:0;">Campus Leader Applications</h3>
+      <select id="app_filter" onchange="renderApps()">
+        <option value="PENDING">Pending Only</option>
+        <option value="ALL">All Applications</option>
+      </select>
+    </div>
     <table id="apps_tbl"></table>
   </div>
 
@@ -141,6 +147,30 @@
     const OPP_STATUSES = ['UPCOMING', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED', 'COMPLETED', 'CANCELLED'];
 
     let cachedColleges = [];
+    let cachedApps = [];
+
+    function renderApps() {
+      const mode = document.getElementById('app_filter').value;
+      const rows = mode === 'PENDING'
+        ? cachedApps.filter(a => a.status === 'PENDING_REVIEW' || a.status === 'SUBMITTED')
+        : cachedApps;
+      document.getElementById('apps_tbl').innerHTML =
+        '<tr><th>Date</th><th>Applicant</th><th>Email &amp; Telegram</th><th>College</th><th>Community</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
+        (rows.length === 0 ? '<tr><td colspan="8">No matching applications.</td></tr>' : rows.map(a => `<tr>
+          <td>${a.created_at}</td>
+          <td><b>${a.applicant_name}</b><br><span class="badge">${a.member_id}</span></td>
+          <td>${a.applicant_email}<br><small>${a.applicant_telegram}</small></td>
+          <td>${a.college_name}<br><small>${a.college_location}</small></td>
+          <td><b>${a.community_name}</b> (${a.community_platform})${a.community_link ? '<br><a href="'+a.community_link+'" target="_blank">Invite Link</a>' : ''}</td>
+          <td>${a.motivation}${a.review_reason ? '<br><small>Note: '+a.review_reason+'</small>' : ''}</td>
+          <td><span class="badge">${a.status}</span></td>
+          <td>
+            ${(a.status === 'PENDING_REVIEW' || a.status === 'SUBMITTED')
+              ? `<button onclick="doAction('approve_application', {id:'${a.id}'})">Approve</button> <button class="danger" onclick="rejectApp('${a.id}')">Reject</button>`
+              : `<button class="danger" onclick="doAction('delete_application', {id:'${a.id}'})">Delete</button>`}
+          </td>
+        </tr>`).join(''));
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -242,26 +272,13 @@
       const res = await fetch('/api/overview');
       const d = await res.json();
       cachedColleges = d.colleges || [];
+      cachedApps = d.applications || [];
 
       document.getElementById('stats').innerHTML = Object.entries(d.stats).map(([k, v]) =>
         `<div class="stat"><div class="val">${v}</div><div class="lbl">${k.toUpperCase()}</div></div>`
       ).join('');
 
-      document.getElementById('apps_tbl').innerHTML =
-        '<tr><th>Date</th><th>Applicant</th><th>Email &amp; Telegram</th><th>College</th><th>Community</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
-        d.applications.map(a => `<tr>
-          <td>${a.created_at}</td>
-          <td><b>${a.applicant_name}</b><br><span class="badge">${a.member_id}</span></td>
-          <td>${a.applicant_email}<br><small>${a.applicant_telegram}</small></td>
-          <td>${a.college_name}<br><small>${a.college_location}</small></td>
-          <td><b>${a.community_name}</b> (${a.community_platform})${a.community_link ? '<br><a href="'+a.community_link+'" target="_blank">Invite Link</a>' : ''}</td>
-          <td>${a.motivation}${a.review_reason ? '<br><small>Note: '+a.review_reason+'</small>' : ''}</td>
-          <td><span class="badge">${a.status}</span></td>
-          <td>
-            <button onclick="doAction('approve_application', {id:'${a.id}'})">Approve</button>
-            <button class="danger" onclick="rejectApp('${a.id}')">Reject</button>
-          </td>
-        </tr>`).join('');
+      renderApps();
 
       document.getElementById('users_tbl').innerHTML =
         '<tr><th>Member ID</th><th>Name &amp; Joined</th><th>Email</th><th>Telegram ID / User</th><th>College &amp; Location</th><th>Course / Dept / Skills</th><th>Role</th><th>Actions</th></tr>' +

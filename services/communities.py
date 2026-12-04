@@ -14,6 +14,7 @@ from database.models.core import (
     TeamMember,
     User,
 )
+from services.colleges import refresh_college_cache
 from services.permissions import has_permission, record_audit_log
 from services.referrals import mark_referral_pending_verification
 
@@ -173,6 +174,7 @@ async def approve_branch_and_community(
         details=f"Confirmed {comm.name} for {college.official_name}. {reason}",
     )
     await session.commit()
+    await refresh_college_cache(session)
     await session.refresh(branch)
     return branch
 
