@@ -42,14 +42,15 @@ def generate_referral_poster_bytes(referral_link: str, referral_code: str) -> by
     qr_img = qr_img.resize((qr_size, qr_size), Image.Resampling.NEAREST)
 
     pad = 8
-    card_w = qr_size + pad * 2
-    card_h = qr_size + pad * 2 + 22
+    card_w = max(qr_size + pad * 2, 180)
+    card_h = qr_size + pad * 2 + 38
     card = Image.new("RGB", (card_w, card_h), "#ffffff")
-    card.paste(qr_img, (pad, pad))
+    qr_x = (card_w - qr_size) // 2
+    card.paste(qr_img, (qr_x, pad))
 
     draw = ImageDraw.Draw(card)
-    label = f"CODE: {referral_code}"
-    draw.text((pad + 4, qr_size + pad + 4), label, fill="#07140e")
+    draw.text((pad, qr_size + pad + 4), f"CODE: {referral_code}", fill="#07140e")
+    draw.text((pad, qr_size + pad + 18), "t.me/DecentralisedCommunity_Bot", fill="#07140e")
 
     margin = max(14, int(pw * 0.025))
     pos = (pw - card_w - margin, ph - card_h - margin)
