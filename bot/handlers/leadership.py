@@ -260,17 +260,13 @@ async def cb_ref_poster(callback: CallbackQuery) -> None:
     await callback.answer("Generating your personalized referral poster + QR...")
     poster_bytes = generate_referral_poster_bytes(dash["referral_link"], dash["referral_code"])
     caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
-    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
     tg_url = f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={urllib.parse.quote('Join Decentralised Network! ' + dash['referral_link'])}"
     if callback.message:
         await callback.message.answer_photo(
             photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_qr_{dash['referral_code']}.jpg"),
             caption=caption,
             reply_markup=InlineKeyboardMarkup(
-                inline_keyboard=[[
-                    InlineKeyboardButton(text="Share Text + Link on WhatsApp", url=wa_url),
-                    InlineKeyboardButton(text="Share on Telegram", url=tg_url),
-                ]]
+                inline_keyboard=[[InlineKeyboardButton(text="Share on Telegram", url=tg_url)]]
             ),
             parse_mode="HTML",
         )
@@ -288,17 +284,13 @@ async def cb_ref_poster_only(callback: CallbackQuery) -> None:
     await callback.answer("Sending shareable poster...")
     poster_bytes = get_clean_poster_bytes()
     caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
-    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
     tg_url = f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={urllib.parse.quote('Join Decentralised Network! ' + dash['referral_link'])}"
     if callback.message and poster_bytes:
         await callback.message.answer_photo(
             photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_{dash['referral_code']}.jpg"),
             caption=caption,
             reply_markup=InlineKeyboardMarkup(
-                inline_keyboard=[[
-                    InlineKeyboardButton(text="Share Text + Link on WhatsApp", url=wa_url),
-                    InlineKeyboardButton(text="Share on Telegram", url=tg_url),
-                ]]
+                inline_keyboard=[[InlineKeyboardButton(text="Share on Telegram", url=tg_url)]]
             ),
             parse_mode="HTML",
         )
