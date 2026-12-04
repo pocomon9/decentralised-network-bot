@@ -1,0 +1,1413 @@
+{
+  "stats": {
+    "users": 1,
+    "colleges": 5404,
+    "branches": 0,
+    "applications": 1,
+    "referrals": 0,
+    "communities": 1,
+    "safety_open": 0
+  },
+  "users": [
+    {
+      "id": "17b92671-0e15-426a-aa81-37e71df4e6a8",
+      "member_id": "DN-IND-000001",
+      "full_name": "Ishan Kesharwani",
+      "age": 19,
+      "email": "d8r21v@gmail.com",
+      "telegram_user_id": 2111223577,
+      "telegram_username": "@dhruv2424",
+      "college": "Baderia Global Institute Of Engineering & Management",
+      "location": "Jabalpur, Madhya Pradesh, India",
+      "course": "BTech / BE (2nd Year)",
+      "department": "Campus Management",
+      "skills": "Operations, Web3 / Blockchain",
+      "role": "Individual Member",
+      "created_at": "2026-12-03 10:45"
+    }
+  ],
+  "colleges": [
+    {
+      "id": "e9e163c1-1129-4f6e-9983-ac0e6ce52758",
+      "college_code": "COL-UNI-05404",
+      "official_name": "University of Wyoming",
+      "city": "Laramie",
+      "state": "Wyoming",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "a68ee891-e6f7-4041-b33d-5169290764d0",
+      "college_code": "COL-UNI-05402",
+      "official_name": "Marquette University",
+      "city": "Milwaukee",
+      "state": "Wisconsin",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "4a889297-4c72-4d7b-b658-feef81849f0e",
+      "college_code": "COL-UNI-05403",
+      "official_name": "University of Wisconsin–Milwaukee",
+      "city": "Milwaukee",
+      "state": "Wisconsin",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "23b9d454-985c-45a2-b7cd-f9b81831966e",
+      "college_code": "COL-UNI-05401",
+      "official_name": "University of Wisconsin System",
+      "city": "Madison",
+      "state": "Wisconsin",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d6a27c75-fa93-408b-b766-e489e34497ca",
+      "college_code": "COL-UNI-05400",
+      "official_name": "Madison Area Technical College",
+      "city": "Madison",
+      "state": "Wisconsin",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "8490b4c0-b238-440b-8f14-4b6f22e7a8b0",
+      "college_code": "COL-UNI-05398",
+      "official_name": "Marshall University",
+      "city": "Huntington",
+      "state": "West Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "fa63bf81-b0ce-42ea-b591-d3508f046a4a",
+      "college_code": "COL-UNI-05399",
+      "official_name": "West Virginia University",
+      "city": "Morgantown",
+      "state": "West Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "20bd6085-0721-4839-b75a-181a6340ef14",
+      "college_code": "COL-UNI-05396",
+      "official_name": "Washington State University Spokane",
+      "city": "Spokane",
+      "state": "Washington",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f22702bd-12c8-4c80-bd32-0b6a78b40d03",
+      "college_code": "COL-UNI-05397",
+      "official_name": "Washington State University Vancouver",
+      "city": "Vancouver",
+      "state": "Washington",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d1c01968-c5f0-4a06-a5ab-4680f457b296",
+      "college_code": "COL-UNI-05395",
+      "official_name": "Washington State University Tri-Cities",
+      "city": "Richland",
+      "state": "Washington",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "22ba0689-affc-430c-b02d-6766c6356ebf",
+      "college_code": "COL-UNI-05394",
+      "official_name": "Western Washington University",
+      "city": "Bellingham",
+      "state": "Washington",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3e9b0003-17c2-4d42-b657-4ab232caae4a",
+      "college_code": "COL-UNI-05392",
+      "official_name": "Virginia Commonwealth University",
+      "city": "Richmond",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "7fbc0153-a1b3-4cb8-b309-28257464fb7e",
+      "college_code": "COL-UNI-05393",
+      "official_name": "William & Mary",
+      "city": "Williamsburg",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "8c1541f2-dcb4-4c5f-b99a-075ce229f2f0",
+      "college_code": "COL-UNI-05390",
+      "official_name": "Old Dominion University",
+      "city": "Norfolk",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "91280b8e-4a92-4801-be55-5921db303049",
+      "college_code": "COL-UNI-05391",
+      "official_name": "University of Richmond",
+      "city": "Richmond",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d3dbf0b6-3a36-4093-86f7-a5f8759f1a98",
+      "college_code": "COL-UNI-05388",
+      "official_name": "Liberty University",
+      "city": "Lynchburg",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3e21d7c5-18f9-409a-ac5d-bba6b16fad6c",
+      "college_code": "COL-UNI-05389",
+      "official_name": "Norfolk State University",
+      "city": "Norfolk",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "35bbba6b-c7a4-4a0d-87c7-1a76bb38c56a",
+      "college_code": "COL-UNI-05386",
+      "official_name": "Virginia Institute of Marine Science",
+      "city": "Gloucester Point",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e28a02d9-2b6e-4048-a7b5-5d364c97be47",
+      "college_code": "COL-UNI-05387",
+      "official_name": "James Madison University",
+      "city": "Harrisonburg",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ab58fef2-d91f-4ff0-914e-958cd1438a3f",
+      "college_code": "COL-UNI-05384",
+      "official_name": "University of Vermont",
+      "city": "Burlington",
+      "state": "Vermont",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "355a3ade-6cfe-4e25-8f9b-6c33f311a5ae",
+      "college_code": "COL-UNI-05385",
+      "official_name": "George Mason University",
+      "city": "Fairfax",
+      "state": "Virginia",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c59334f8-eaf4-4762-aa12-fd42dd3c563f",
+      "college_code": "COL-UNI-05382",
+      "official_name": "Utah State University",
+      "city": "Logan",
+      "state": "Utah",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "7377f4a4-1b65-49b6-8909-78dc909c5b7c",
+      "college_code": "COL-UNI-05383",
+      "official_name": "Weber State University",
+      "city": "Ogden",
+      "state": "Utah",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b04c828d-cf62-43e9-a953-b4a082eebf31",
+      "college_code": "COL-UNI-05380",
+      "official_name": "Tarleton State University",
+      "city": "Stephenville",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3db692ba-a1a9-4130-87b4-a5c80f8b0273",
+      "college_code": "COL-UNI-05381",
+      "official_name": "Baylor University",
+      "city": "Waco",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f1b46dd8-f634-4dbd-a6a7-9cc74222ae8f",
+      "college_code": "COL-UNI-05379",
+      "official_name": "Texas State University",
+      "city": "San Marcos",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "28bc64cd-2853-44cb-af44-2d5dbb1eef3a",
+      "college_code": "COL-UNI-05377",
+      "official_name": "The University of Texas at San Antonio Health Science Center",
+      "city": "San Antonio",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "cf883d25-92d5-4569-9b69-a0b767482bd0",
+      "college_code": "COL-UNI-05378",
+      "official_name": "Trinity University",
+      "city": "San Antonio",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "704a790c-2811-4850-bb3e-daa3a9436f35",
+      "college_code": "COL-UNI-05376",
+      "official_name": "The University of Texas at San Antonio",
+      "city": "San Antonio",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "48df5a1c-710b-441d-bbb3-b5145353d805",
+      "college_code": "COL-UNI-05374",
+      "official_name": "Stephen F. Austin State University",
+      "city": "Nacogdoches",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3251bd05-9a0e-42b7-8c60-db912568a526",
+      "college_code": "COL-UNI-05375",
+      "official_name": "The University of Texas at Dallas",
+      "city": "Richardson",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "0698a8a9-554c-46e4-8122-6efa91843328",
+      "college_code": "COL-UNI-05373",
+      "official_name": "Texas Tech University Health Sciences Center",
+      "city": "Lubbock",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "4d075ed5-1404-4f64-9696-e074d6efeaee",
+      "college_code": "COL-UNI-05371",
+      "official_name": "Sam Houston State University",
+      "city": "Huntsville",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5293d9a8-2dbe-4e09-a94c-2cd914dacabc",
+      "college_code": "COL-UNI-05372",
+      "official_name": "Texas Tech University",
+      "city": "Lubbock",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d793ebe9-6874-44cc-b10e-db6cc906c179",
+      "college_code": "COL-UNI-05370",
+      "official_name": "University of Houston",
+      "city": "Houston",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "be68171b-4b3d-4630-8bb5-55c4aebd18a4",
+      "college_code": "COL-UNI-05368",
+      "official_name": "Rice University",
+      "city": "Houston",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ad47a592-b07f-4d4d-9ad2-9d51500a10e1",
+      "college_code": "COL-UNI-05369",
+      "official_name": "The University of Texas Health Science Center at Houston",
+      "city": "Houston",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "1c8331f7-d6c7-491a-83e7-f1b831c0ea54",
+      "college_code": "COL-UNI-05367",
+      "official_name": "University of North Texas Health Science Center",
+      "city": "Fort Worth",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "65aab916-994b-495d-bdb8-95f31009f6b4",
+      "college_code": "COL-UNI-05365",
+      "official_name": "The University of Texas at El Paso",
+      "city": "El Paso",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e96e4ee3-d4f3-4dd0-b876-6fa42d84b896",
+      "college_code": "COL-UNI-05366",
+      "official_name": "Texas Christian University",
+      "city": "Fort Worth",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b18ba2e6-6f1e-4b45-af3b-289405c0cd32",
+      "college_code": "COL-UNI-05363",
+      "official_name": "University of North Texas",
+      "city": "Denton",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "41d93a31-13b1-4759-a852-dc8a3e80b7f0",
+      "college_code": "COL-UNI-05364",
+      "official_name": "The University of Texas Rio Grande Valley",
+      "city": "Edinburg",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "734346e6-ecf6-4726-8998-bea0e87afc00",
+      "college_code": "COL-UNI-05361",
+      "official_name": "University of Texas Health Science Center at Dallas",
+      "city": "Dallas",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "af9b498e-0cfd-4231-803e-80f579315340",
+      "college_code": "COL-UNI-05362",
+      "official_name": "Texas Woman's University",
+      "city": "Denton",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "2dcf41db-c414-41a2-97c5-b9ec74ab77b6",
+      "college_code": "COL-UNI-05359",
+      "official_name": "Texas A&M University – Corpus Christi",
+      "city": "Corpus Christi",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "76fe0cdd-996e-4579-81e8-25023b8be575",
+      "college_code": "COL-UNI-05360",
+      "official_name": "Southern Methodist University",
+      "city": "Dallas",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "89662328-6475-4ced-a5d0-b0c1b9bef52d",
+      "college_code": "COL-UNI-05357",
+      "official_name": "Texas A&M Health Science Center",
+      "city": "College Station",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "aa5422cb-7e61-4167-a366-e6f81d837e85",
+      "college_code": "COL-UNI-05358",
+      "official_name": "Texas A&M University System",
+      "city": "College Station",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e2ae83ea-6fc8-4957-a126-0e608957267f",
+      "college_code": "COL-UNI-05355",
+      "official_name": "The University of Texas System",
+      "city": "Austin",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9003fc2d-91fd-42ae-bd2c-57e9305cd86c",
+      "college_code": "COL-UNI-05356",
+      "official_name": "Lamar University",
+      "city": "Beaumont",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5f088a6e-068a-4860-89c1-1e257bec3f06",
+      "college_code": "COL-UNI-05354",
+      "official_name": "Texas Materials Institute",
+      "city": "Austin",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b96b02c2-74cb-4db3-a079-dea12aa85946",
+      "college_code": "COL-UNI-05352",
+      "official_name": "Oak Ridge Institute for Science and Education",
+      "city": "Oak Ridge",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d0064c3c-ee38-42f3-b9dd-cf81d480c028",
+      "college_code": "COL-UNI-05353",
+      "official_name": "The University of Texas at Arlington",
+      "city": "Arlington",
+      "state": "Texas",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "064cf66f-0f9d-4d61-ba02-a4ba53caf5fa",
+      "college_code": "COL-UNI-05350",
+      "official_name": "Middle Tennessee State University",
+      "city": "Murfreesboro",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c45ceb26-9e4c-44cf-84ae-43aa0528c8bd",
+      "college_code": "COL-UNI-05351",
+      "official_name": "Tennessee State University",
+      "city": "Nashville",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "383cb8fb-3d9e-4fec-889e-885a8172d84f",
+      "college_code": "COL-UNI-05349",
+      "official_name": "University of Tennessee Health Science Center",
+      "city": "Memphis",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e1c57f97-ccb8-4423-b4e4-e22183c913d1",
+      "college_code": "COL-UNI-05347",
+      "official_name": "East Tennessee State University",
+      "city": "Johnson City",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "98155141-9638-4e38-b340-eace0c8620eb",
+      "college_code": "COL-UNI-05348",
+      "official_name": "University of Memphis",
+      "city": "Memphis",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "23b88578-a4e0-4a25-a002-29c6219733fb",
+      "college_code": "COL-UNI-05346",
+      "official_name": "Tennessee Technological University",
+      "city": "Cookeville",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "8d9b734c-8332-4b5e-874f-4bff08ed27b2",
+      "college_code": "COL-UNI-05345",
+      "official_name": "Austin Peay State University",
+      "city": "Clarksville",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e809a3cd-61f6-406e-a9f4-2dbabb97459f",
+      "college_code": "COL-UNI-05343",
+      "official_name": "University of South Dakota",
+      "city": "Vermillion",
+      "state": "South Dakota",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "13606c38-a3b8-4f44-b12d-cbc9c7c51352",
+      "college_code": "COL-UNI-05344",
+      "official_name": "University of Tennessee at Chattanooga",
+      "city": "Chattanooga",
+      "state": "Tennessee",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "59ced9b2-89e4-4adf-b0c4-1aa83946c9d7",
+      "college_code": "COL-UNI-05341",
+      "official_name": "South Dakota State University",
+      "city": "Brookings",
+      "state": "South Dakota",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "6a5126fb-dcb3-4e97-b2ee-865d6d850ec3",
+      "college_code": "COL-UNI-05342",
+      "official_name": "South Dakota School of Mines and Technology",
+      "city": "Rapid City",
+      "state": "South Dakota",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5be1a248-9052-426b-849f-7af8f9e79fc6",
+      "college_code": "COL-UNI-05339",
+      "official_name": "Clemson University",
+      "city": "Clemson",
+      "state": "South Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3840f989-4f61-428c-8703-928804286e3a",
+      "college_code": "COL-UNI-05340",
+      "official_name": "University of South Carolina",
+      "city": "Columbia",
+      "state": "South Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "620221ec-faa5-4f5d-b239-964b02afb388",
+      "college_code": "COL-UNI-05338",
+      "official_name": "College of Charleston",
+      "city": "Charleston",
+      "state": "South Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "6aef05f8-3a82-4cc0-bae2-fbfc2778a1ae",
+      "college_code": "COL-UNI-05336",
+      "official_name": "Swarthmore College",
+      "city": "Swarthmore",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c99679e7-22e9-4d53-8ed6-4d3df18e2493",
+      "college_code": "COL-UNI-05337",
+      "official_name": "University of Rhode Island",
+      "city": "Kingston",
+      "state": "Rhode Island",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "673bff36-03d4-4edd-b1c9-5f0b0df81414",
+      "college_code": "COL-UNI-05334",
+      "official_name": "Villanova University",
+      "city": "Radnor",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "044edea3-b55d-4958-ba16-aede98dcf36e",
+      "college_code": "COL-UNI-05335",
+      "official_name": "Geisinger College of Health Sciences",
+      "city": "Scranton",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "0257720d-66e6-4196-a183-fcb24bd2f16d",
+      "college_code": "COL-UNI-05332",
+      "official_name": "University of the Sciences",
+      "city": "Philadelphia",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c9ac278b-be21-4557-9fd0-1b9a9dbe53e3",
+      "college_code": "COL-UNI-05333",
+      "official_name": "Duquesne University",
+      "city": "Pittsburgh",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f9a00f45-06fc-4fba-9294-f599b3683e12",
+      "college_code": "COL-UNI-05330",
+      "official_name": "Temple University",
+      "city": "Philadelphia",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9963ac07-ef95-48b5-b255-7e4865dd71ae",
+      "college_code": "COL-UNI-05331",
+      "official_name": "Thomas Jefferson University",
+      "city": "Philadelphia",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9180a641-fc66-439b-ad50-a395470ca3ee",
+      "college_code": "COL-UNI-05328",
+      "official_name": "Bucknell University",
+      "city": "Lewisburg",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "57c0ce3f-3438-40bf-99c1-b3e037b24d82",
+      "college_code": "COL-UNI-05329",
+      "official_name": "Drexel University",
+      "city": "Philadelphia",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f5cb0416-10fe-4fed-a357-dc53f6b323c9",
+      "college_code": "COL-UNI-05326",
+      "official_name": "Portland State University",
+      "city": "Portland",
+      "state": "Oregon",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "72e8d18e-b265-4ce9-9d8f-9157d996c96b",
+      "college_code": "COL-UNI-05327",
+      "official_name": "Lehigh University",
+      "city": "Bethlehem",
+      "state": "Pennsylvania",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "804c22b2-f070-4ddb-8b8e-966f7b46947c",
+      "college_code": "COL-UNI-05325",
+      "official_name": "University of Oregon",
+      "city": "Eugene",
+      "state": "Oregon",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "274cd48b-61c0-41ad-972c-c92e3aab165d",
+      "college_code": "COL-UNI-05323",
+      "official_name": "Oklahoma State University",
+      "city": "Stillwater",
+      "state": "Oklahoma",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9da8b484-f515-4afb-9a44-8b2fd5e293cc",
+      "college_code": "COL-UNI-05324",
+      "official_name": "University of Tulsa",
+      "city": "Tulsa",
+      "state": "Oklahoma",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c7b999b4-01d3-46d5-8bfc-bcae5232e0d1",
+      "college_code": "COL-UNI-05322",
+      "official_name": "University of Oklahoma",
+      "city": "Norman",
+      "state": "Oklahoma",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "099f4041-e599-4278-a025-2a44bb9c471a",
+      "college_code": "COL-UNI-05321",
+      "official_name": "Youngstown State University",
+      "city": "Youngstown",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "a9116807-6bf2-420a-8991-fe4594478a3d",
+      "college_code": "COL-UNI-05320",
+      "official_name": "University of Toledo",
+      "city": "Toledo",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e5e15ace-c86a-491d-a92c-e41c4013dccc",
+      "college_code": "COL-UNI-05318",
+      "official_name": "Oberlin College",
+      "city": "Oberlin",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "8dfad494-ccc9-4586-bd87-9709efd6f4e1",
+      "college_code": "COL-UNI-05319",
+      "official_name": "Miami University",
+      "city": "Oxford",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "78c4c1ce-d3cb-4d51-b216-ef20a2c35b76",
+      "college_code": "COL-UNI-05316",
+      "official_name": "Kenyon College",
+      "city": "Gambier",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "908b7f23-51f8-4178-833e-93f765b19941",
+      "college_code": "COL-UNI-05317",
+      "official_name": "Kent State University",
+      "city": "Kent",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "849965d6-75df-49e7-93db-9bafa6324c51",
+      "college_code": "COL-UNI-05315",
+      "official_name": "Wright State University",
+      "city": "Dayton",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "511dd58e-1544-429b-bac2-b81acb7ecc23",
+      "college_code": "COL-UNI-05313",
+      "official_name": "U.S. Air Force Institute of Technology",
+      "city": "Dayton",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ffe6cfeb-e7b2-4425-a2fc-08e8edc2bf0e",
+      "college_code": "COL-UNI-05314",
+      "official_name": "University of Dayton",
+      "city": "Dayton",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "eedc33ac-8a34-4890-8870-4134357396af",
+      "college_code": "COL-UNI-05312",
+      "official_name": "Cleveland State University",
+      "city": "Cleveland",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d16ce98a-31d0-4e8d-8605-cd0bc085b3f0",
+      "college_code": "COL-UNI-05310",
+      "official_name": "Bowling Green State University",
+      "city": "Bowling Green",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "72153c15-7e2f-4f41-94ee-87998e3de803",
+      "college_code": "COL-UNI-05311",
+      "official_name": "Xavier University",
+      "city": "Cincinnati",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "1e042afa-a4d8-46a9-a2a9-9e4cdda48ca6",
+      "college_code": "COL-UNI-05309",
+      "official_name": "Ohio University",
+      "city": "Athens",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "6d3af56b-02be-4a72-a4dd-4d4687b9677d",
+      "college_code": "COL-UNI-05307",
+      "official_name": "University of North Dakota",
+      "city": "Grand Forks",
+      "state": "North Dakota",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5ac47a1e-9f2d-4e84-a93c-65e5c462dd99",
+      "college_code": "COL-UNI-05308",
+      "official_name": "University of Akron",
+      "city": "Akron",
+      "state": "Ohio",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "2e29c8c5-3247-42c7-ba69-5e13a2195b3d",
+      "college_code": "COL-UNI-05305",
+      "official_name": "Wake Forest University",
+      "city": "Winston-Salem",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ec1790ae-0dcb-4eca-b6ee-9285a837f55d",
+      "college_code": "COL-UNI-05306",
+      "official_name": "North Dakota State University",
+      "city": "Fargo",
+      "state": "North Dakota",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "0b2bd4d3-9222-47c9-b335-399195db65aa",
+      "college_code": "COL-UNI-05303",
+      "official_name": "East Carolina University",
+      "city": "Greenville",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "2b547384-f306-4d50-8bb3-62ed6be4dd47",
+      "college_code": "COL-UNI-05304",
+      "official_name": "University of North Carolina Wilmington",
+      "city": "Wilmington",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9f3069e1-2da2-4c41-8f89-f2d0b72beab6",
+      "college_code": "COL-UNI-05301",
+      "official_name": "North Carolina Agricultural and Technical State University",
+      "city": "Greensboro",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "dfd0f5a5-b38d-4f5c-bd73-cb4c2be62ce2",
+      "college_code": "COL-UNI-05302",
+      "official_name": "University of North Carolina at Greensboro",
+      "city": "Greensboro",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "7ea116e0-0cb6-4a4e-b1ff-567895d483ed",
+      "college_code": "COL-UNI-05299",
+      "official_name": "University of North Carolina at Charlotte",
+      "city": "Charlotte",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "537bcfad-b73a-466e-a5a9-6a31443216e0",
+      "college_code": "COL-UNI-05300",
+      "official_name": "Fayetteville State University",
+      "city": "Fayetteville",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "be0b8683-1c23-4684-bd19-3316628d48e9",
+      "college_code": "COL-UNI-05297",
+      "official_name": "United States Military Academy",
+      "city": "West Point",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ae6cc4ae-4648-486e-b64e-ecb791b09067",
+      "college_code": "COL-UNI-05298",
+      "official_name": "Appalachian State University",
+      "city": "Boone",
+      "state": "North Carolina",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "261c4e8b-e173-418c-ac4f-5d1b8dfd0359",
+      "college_code": "COL-UNI-05296",
+      "official_name": "SUNY Polytechnic Institute",
+      "city": "Utica",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "46e552de-dcf0-4ef9-b728-8bf78751ede9",
+      "college_code": "COL-UNI-05294",
+      "official_name": "Syracuse University",
+      "city": "Syracuse",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b4c88698-642f-413c-ae1b-8195f3bf6346",
+      "college_code": "COL-UNI-05295",
+      "official_name": "Rensselaer Polytechnic Institute",
+      "city": "Troy",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "37e431a6-7488-45e6-b7ac-eff3685dddd8",
+      "college_code": "COL-UNI-05293",
+      "official_name": "SUNY College of Environmental Science and Forestry",
+      "city": "Syracuse",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f83911ba-fa0e-45a3-8a32-da53ead680a1",
+      "college_code": "COL-UNI-05292",
+      "official_name": "Rochester Institute of Technology",
+      "city": "Rochester",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "44871c4f-e706-47ea-bbeb-b6282ae51e2d",
+      "college_code": "COL-UNI-05290",
+      "official_name": "State University of New York at Oswego",
+      "city": "Oswego",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "ebd116b9-0e4e-4e71-a050-9adc686e4f6c",
+      "college_code": "COL-UNI-05291",
+      "official_name": "Clarkson University",
+      "city": "Potsdam",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "cd49c1b3-bf4b-4808-b5d4-ecd1e85d377d",
+      "college_code": "COL-UNI-05289",
+      "official_name": "The New School",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "aedd7a04-dc5a-499f-9bbb-0fb0dac4fe1d",
+      "college_code": "COL-UNI-05287",
+      "official_name": "St. John's University",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "9b81c748-a87f-498f-addf-8f1e17c63a5e",
+      "college_code": "COL-UNI-05288",
+      "official_name": "The Graduate Center, CUNY",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "385ca9cc-e736-41a8-b33c-da3008b5d233",
+      "college_code": "COL-UNI-05286",
+      "official_name": "Rockefeller University",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "e5b0e1cd-9090-48d1-bc77-4609c544a152",
+      "college_code": "COL-UNI-05284",
+      "official_name": "Pace University",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "84b7c9d1-c7b1-4ee4-ab0e-d32c45e72602",
+      "college_code": "COL-UNI-05285",
+      "official_name": "Queens College, CUNY",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f0248ce6-37ae-4de0-86cf-1a3c655caf88",
+      "college_code": "COL-UNI-05282",
+      "official_name": "Lehman College",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "59fc0fa6-7fcc-410b-9ce6-418bd8dcab80",
+      "college_code": "COL-UNI-05283",
+      "official_name": "New York Institute of Technology",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "da84fe16-d082-4601-bbf2-7c686f4e56c4",
+      "college_code": "COL-UNI-05281",
+      "official_name": "John Jay College of Criminal Justice",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "de4a8b6d-733f-4729-a418-a9bc394f5192",
+      "college_code": "COL-UNI-05279",
+      "official_name": "Fordham University",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "3ae05931-d7f5-4efc-ad18-db36563ed5bb",
+      "college_code": "COL-UNI-05280",
+      "official_name": "Hunter College",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "abf53d25-fae9-43c0-a124-fdd27584ae7b",
+      "college_code": "COL-UNI-05277",
+      "official_name": "Cornell Tech",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c2a1408d-f304-4b18-ab76-9102bcbf49a5",
+      "college_code": "COL-UNI-05278",
+      "official_name": "Courant Institute School of Mathematics, Computing, and Data Science",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5e2fff90-9c34-4ce2-b9d1-74d407ee5d95",
+      "college_code": "COL-UNI-05275",
+      "official_name": "City College of New York",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "2ee7620c-0d56-4a62-a5b2-5b33cca75066",
+      "college_code": "COL-UNI-05276",
+      "official_name": "City University of New York",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "de382d4e-8eed-4136-8058-5dbc010ed28a",
+      "college_code": "COL-UNI-05273",
+      "official_name": "New York State College of Agriculture & Life Sciences",
+      "city": "Ithaca",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "663868c6-110f-4201-82a8-5e68b060e7d1",
+      "college_code": "COL-UNI-05274",
+      "official_name": "Baruch College",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c55d8f6e-8268-4fe6-9e70-c7a7fb382cfb",
+      "college_code": "COL-UNI-05271",
+      "official_name": "Colgate University",
+      "city": "Hamilton",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5af44804-5960-4634-bbcc-757b613f8008",
+      "college_code": "COL-UNI-05272",
+      "official_name": "Hofstra University",
+      "city": "Hempstead",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "457e1d13-54a9-41df-abf2-e625e4cda56e",
+      "college_code": "COL-UNI-05269",
+      "official_name": "Buffalo State University",
+      "city": "Buffalo",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "27cbb43e-e672-40a0-907e-5dfc116450d4",
+      "college_code": "COL-UNI-05270",
+      "official_name": "Adelphi University",
+      "city": "Garden City",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b32d9d98-944c-4194-99dc-391270f5b7a0",
+      "college_code": "COL-UNI-05267",
+      "official_name": "New York City College of Technology",
+      "city": "Brooklyn",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "f07a6600-60f3-4299-a39a-03e750f3fb45",
+      "college_code": "COL-UNI-05268",
+      "official_name": "Long Island University",
+      "city": "Brookville",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "17e39bae-8dcc-4fbd-b526-12d8295cbe31",
+      "college_code": "COL-UNI-05266",
+      "official_name": "Brooklyn College",
+      "city": "Brooklyn",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "822aa822-5968-4b14-bb85-aef80021116e",
+      "college_code": "COL-UNI-05264",
+      "official_name": "University at Albany, State University of New York",
+      "city": "Albany",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "d20e133c-b52c-4643-a8ae-0ebaaa98344c",
+      "college_code": "COL-UNI-05265",
+      "official_name": "Binghamton University",
+      "city": "Binghamton",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "15907f48-da38-4465-856f-6b6f4770e4ed",
+      "college_code": "COL-UNI-05262",
+      "official_name": "New Mexico Institute of Mining and Technology",
+      "city": "Socorro",
+      "state": "New Mexico",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "7a74a935-8344-44c5-abfc-581cc8a6eed3",
+      "college_code": "COL-UNI-05263",
+      "official_name": "State University of New York",
+      "city": "Albany",
+      "state": "New York",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c3ce1a20-aa1d-4d9c-ac5c-d85f890e7507",
+      "college_code": "COL-UNI-05260",
+      "official_name": "University of New Mexico Health Sciences Center",
+      "city": "Albuquerque",
+      "state": "New Mexico",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b8452d97-a7d1-4f86-aa2f-76fedface93c",
+      "college_code": "COL-UNI-05261",
+      "official_name": "New Mexico State University",
+      "city": "Las Cruces",
+      "state": "New Mexico",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "b48f24e5-c0b9-4ef2-be96-8eae48ce6837",
+      "college_code": "COL-UNI-05259",
+      "official_name": "Seton Hall University",
+      "city": "South Orange",
+      "state": "New Jersey",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "90ab3b76-2612-4578-9194-e8d6581470c1",
+      "college_code": "COL-UNI-05257",
+      "official_name": "New Jersey Institute of Technology",
+      "city": "Newark",
+      "state": "New Jersey",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "5bd3d9cd-ab17-4f42-a7df-a3ef0e996c9d",
+      "college_code": "COL-UNI-05258",
+      "official_name": "Institute of Electrical and Electronics Engineers",
+      "city": "Piscataway",
+      "state": "New Jersey",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "fd1ee31a-eaae-4129-bf88-c11b4e0b13ee",
+      "college_code": "COL-UNI-05255",
+      "official_name": "Stevens Institute of Technology",
+      "city": "Hoboken",
+      "state": "New Jersey",
+      "country": "United States",
+      "branch_status": "AVAILABLE"
+    },
+    {
+      "id": "c27d347a-8ebb-4363-9afd-5a3c0a232d85",
+      "college_code": "COL-UNI-05256",
+      "official_name": "Montclair State University",
+      "city": "Montclair",
+      "state": "New Jersey",
+      "country": "United States",
+      "branch_status": "RECRUITMENT_REOPENED"
+    }
+  ],
+  "communities": [
+    {
+      "id": "19435fbf-5130-4d1b-a745-1b02c1573a5c",
+      "name": "Branding",
+      "platform": "WhatsApp",
+      "invite_link": "https://t.me/+a_3xqdwUUywxNmVl",
+      "status": "PENDING_REVIEW",
+      "member_count": 25,
+      "created_at": "2026-12-03 10:49"
+    }
+  ],
+  "applications": [
+    {
+      "id": "8690778f-5a65-456e-89de-d3399ec3eb51",
+      "status": "PENDING_REVIEW",
+      "motivation": "For leading team",
+      "review_reason": "",
+      "created_at": "2026-12-03 10:48",
+      "member_id": "DN-IND-000001",
+      "applicant_name": "Ishan Kesharwani",
+      "applicant_email": "d8r21v@gmail.com",
+      "applicant_telegram": "2111223577 (@dhruv2424)",
+      "college_name": "Baderia Global Institute Of Engineering & Management",
+      "college_location": "Jabalpur, Madhya Pradesh, India",
+      "community_name": "Branding",
+      "community_platform": "WhatsApp",
+      "community_link": "https://t.me/+a_3xqdwUUywxNmVl"
+    }
+  ],
+  "referrals": [],
+  "opportunities": [],
+  "safety_reports": []
+}
