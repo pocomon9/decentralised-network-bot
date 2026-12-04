@@ -15,11 +15,15 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from aiogram import Bot
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 from sqlalchemy import func, select
 from config.settings import get_settings
 from database.connection import get_db_session, init_db
 from database.models.core import (
     Application,
+    AuditLog,
     Branch,
     College,
     Community,
@@ -32,7 +36,7 @@ from database.models.core import (
 from services.colleges import normalize_college_name, refresh_college_cache
 from services.communities import approve_branch_and_community
 from services.github_sync import GitHubDataSync
-from services.notifications import notify_logtst_admin_bot
+from services.notifications import create_opportunity, notify_logtst_admin_bot, send_targeted_announcement
 from services.permissions import record_audit_log
 from services.referrals import review_referral
 from services.registration import register_student
@@ -196,15 +200,26 @@ async def fetch_overview() -> dict:
             {
                 "id": o.id, "category": o.category, "title": o.title,
                 "status": o.status, "description": o.description,
+                "eligibility": o.eligibility, "registration_info": o.registration_info,
+                "start_date": o.start_date or "-", "end_date": o.end_date or "-",
             }
-            for o in (await session.execute(select(Opportunity).order_by(Opportunity.created_at.desc()).limit(50))).scalars().all()
+            for o in (await session.execute(select(Opportunity).where(Opportunity.deleted_at.is_(None)).order_by(Opportunity.created_at.desc()).limit(50))).scalars().all()
         ]
         reports = [
             {
                 "id": rp.id, "category": rp.category, "description": rp.description,
-                "status": rp.status, "created_at": _fmt_dt(rp.created_at),
+                "status": rp.status, "resolution_notes": rp.resolution_notes or "",
+                "created_at": _fmt_dt(rp.created_at),
             }
             for rp in (await session.execute(select(Complaint).order_by(Complaint.created_at.desc()).limit(50))).scalars().all()
+        ]
+        audit_logs = [
+            {
+                "time": _fmt_dt(lg.created_at), "actor": lg.actor_telegram_id,
+                "action": lg.action, "target": f"{lg.target_type}:{lg.target_id[:8]}",
+                "details": lg.details,
+            }
+            for lg in (await session.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(50))).scalars().all()
         ]
 
     return {
@@ -216,6 +231,7 @@ async def fetch_overview() -> dict:
         "referrals": refs,
         "opportunities": opps,
         "safety_reports": reports,
+        "audit_logs": audit_logs,
     }
 
 
@@ -336,6 +352,67 @@ async def handle_mutation(action: str, payload: dict) -> dict:
         if action == "ping_logtst":
             await notify_logtst_admin_bot(payload.get("message", "Local Admin App heartbeat OK."))
             return {"ok": True, "message": "Update sent to @Logtst_bot"}
+
+        if action == "update_community_status":
+            cm = (await session.execute(select(Community).where(Community.id == payload["id"]))).scalar_one()
+            cm.status = payload["status"]
+            await record_audit_log(session, admin_id, "UPDATE_COMMUNITY_STATUS", "community", cm.id, cm.status)
+            await session.commit()
+            return {"ok": True, "message": f"Community {cm.name} -> {cm.status}"}
+
+        if action == "create_opportunity":
+            opp = await create_opportunity(
+                session,
+                admin_telegram_id=admin_id,
+                category=payload["category"],
+                title=payload["title"],
+                description=payload["description"],
+                eligibility=payload.get("eligibility", "All registered members"),
+                registration_info=payload.get("registration_info", "Check bot announcements"),
+                start_date=payload.get("start_date") or None,
+                end_date=payload.get("end_date") or None,
+                status=payload.get("status", "REGISTRATION_OPEN"),
+            )
+            return {"ok": True, "message": f"Published opportunity: {opp.title}"}
+
+        if action == "update_opportunity_status":
+            opp = (await session.execute(select(Opportunity).where(Opportunity.id == payload["id"]))).scalar_one()
+            opp.status = payload["status"]
+            await record_audit_log(session, admin_id, "UPDATE_OPPORTUNITY_STATUS", "opportunity", opp.id, opp.status)
+            await session.commit()
+            return {"ok": True, "message": f"Opportunity {opp.title} -> {opp.status}"}
+
+        if action == "send_announcement":
+            main_bot = Bot(token=settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+            try:
+                ann = await send_targeted_announcement(
+                    session,
+                    admin_telegram_id=admin_id,
+                    title=payload["title"],
+                    body=payload["body"],
+                    target_audience=payload.get("target_audience", "ALL"),
+                    bot=main_bot,
+                )
+            finally:
+                await main_bot.session.close()
+            return {"ok": True, "message": f"Announcement delivered to {ann.sent_count} member(s)!"}
+
+        if action == "update_safety_status":
+            rp = (await session.execute(select(Complaint).where(Complaint.id == payload["id"]))).scalar_one()
+            rp.status = payload["status"]
+            if payload.get("notes"):
+                rp.resolution_notes = payload["notes"]
+            await record_audit_log(session, admin_id, "UPDATE_SAFETY_REPORT", "complaint", rp.id, rp.status)
+            await session.commit()
+            return {"ok": True, "message": f"Safety report -> {rp.status}"}
+
+        if action == "delete_college":
+            c = (await session.execute(select(College).where(College.id == payload["id"]))).scalar_one()
+            c.deleted_at = datetime.now(timezone.utc)
+            await record_audit_log(session, admin_id, "DELETE_COLLEGE", "college", c.id, c.official_name)
+            await session.commit()
+            await refresh_college_cache(session)
+            return {"ok": True, "message": f"Removed college {c.official_name}"}
 
     return {"ok": False, "message": "Unknown action"}
 
