@@ -74,9 +74,12 @@ async def _reg(session, tg_id: int, name: str, college: College, ref_code: str |
 
 @pytest.mark.asyncio
 async def test_registration_unique_member_id_and_duplicate_prevention(db_session):
+    from services.registration import get_country_code
+    assert get_country_code("Switzerland") == "SWI"
     c1 = await _make_college(db_session, "Alpha Tech Institute", "Indore", "Madhya Pradesh")
     u1 = await _reg(db_session, 1001, "Aarav Sharma", c1)
     assert u1.member_id.startswith("DN-IND-")
+    assert int(u1.member_id.split("-")[-1]) >= 123001
 
     with pytest.raises(ValueError, match="already exists"):
         await _reg(db_session, 1001, "Aarav Duplicate", c1)

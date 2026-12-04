@@ -16,6 +16,7 @@ class RegistrationStates(StatesGroup):
     department = State()
     skills = State()
     email = State()
+    referral_code = State()
     confirm = State()
 
 

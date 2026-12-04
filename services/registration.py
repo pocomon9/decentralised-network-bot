@@ -16,19 +16,13 @@ from database.models.core import (
 
 COUNTRY_CODE_MAP = {
     "india": "IND",
+    "switzerland": "SWI",
     "united states": "USA",
     "united kingdom": "GBR",
-    "canada": "CAN",
-    "germany": "DEU",
-    "indonesia": "IDN",
-    "nigeria": "NGA",
-    "philippines": "PHL",
-    "brazil": "BRA",
-    "australia": "AUS",
-    "singapore": "SGP",
-    "poland": "POL",
-    "netherlands": "NLD",
-    "united arab emirates": "ARE",
+    "united arab emirates": "UAE",
+    "south korea": "KOR",
+    "south africa": "ZAF",
+    "new zealand": "NZL",
 }
 
 
@@ -89,7 +83,7 @@ async def register_student(
 
     cc = get_country_code(country)
     total_users = (await session.execute(select(func.count(User.id)))).scalar_one()
-    member_id = f"DN-{cc}-{total_users + 1:06d}"
+    member_id = f"DN-{cc}-{123001 + total_users:06d}"
 
     ref_code = generate_referral_code()
     while (await session.execute(select(User.id).where(User.referral_code == ref_code))).scalar_one_or_none():

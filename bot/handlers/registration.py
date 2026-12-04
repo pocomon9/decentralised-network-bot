@@ -463,6 +463,29 @@ async def cb_skills_done(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
 
 
+def _build_confirm_summary(data: dict) -> tuple[str, InlineKeyboardMarkup]:
+    ref_display = data.get("referral_code_used") or "None"
+    summary = (
+        "<b>Step 10/10: Confirm Your Registration</b>\n\n"
+        f"• <b>Name:</b> {data['full_name']}\n"
+        f"• <b>Age:</b> {data['age']}\n"
+        f"• <b>Location:</b> {data['city']}, {data['state']}, {data['country']}\n"
+        f"• <b>College:</b> {data['college_name_raw']}\n"
+        f"• <b>Course:</b> {data['course']} ({data['academic_year']})\n"
+        f"• <b>Department:</b> {data['preferred_department']}\n"
+        f"• <b>Skills:</b> {', '.join(data['skills'])}\n"
+        f"• <b>Email:</b> {data['email']}\n"
+        f"• <b>Referral Code:</b> {ref_display}\n"
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="Confirm & Submit", callback_data="reg:confirm")],
+            [InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")],
+        ]
+    )
+    return summary, kb
+
+
 @router.message(RegistrationStates.email)
 async def msg_email(message: Message, state: FSMContext) -> None:
     email = (message.text or "").strip()
@@ -471,23 +494,44 @@ async def msg_email(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(email=email)
     data = await state.get_data()
-    summary = (
-        "<b>Step 9/9: Confirm Your Registration</b>\n\n"
-        f"• <b>Name:</b> {data['full_name']}\n"
-        f"• <b>Age:</b> {data['age']}\n"
-        f"• <b>Location:</b> {data['city']}, {data['state']}, {data['country']}\n"
-        f"• <b>College:</b> {data['college_name_raw']}\n"
-        f"• <b>Course:</b> {data['course']} ({data['academic_year']})\n"
-        f"• <b>Department:</b> {data['preferred_department']}\n"
-        f"• <b>Skills:</b> {', '.join(data['skills'])}\n"
-        f"• <b>Email:</b> {email}\n"
-    )
+    pre_ref = data.get("referral_code_used")
+    if pre_ref:
+        summary, kb = _build_confirm_summary(data)
+        await state.set_state(RegistrationStates.confirm)
+        await message.answer(summary, reply_markup=kb, parse_mode="HTML")
+        return
+
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Confirm & Submit", callback_data="reg:confirm")],
+            [InlineKeyboardButton(text="Skip (No Referral Code)", callback_data="regref:skip")],
             [InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")],
         ]
     )
+    await state.set_state(RegistrationStates.referral_code)
+    await message.answer(
+        "Step 9/10 (Optional): If someone referred you, enter their <b>Referral Code</b> (e.g. <code>DN12AB34CD</code>), or tap <b>Skip</b>:",
+        reply_markup=kb,
+        parse_mode="HTML",
+    )
+
+
+@router.callback_query(RegistrationStates.referral_code, F.data == "regref:skip")
+async def cb_ref_skip(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.update_data(referral_code_used=None)
+    data = await state.get_data()
+    summary, kb = _build_confirm_summary(data)
+    await state.set_state(RegistrationStates.confirm)
+    if callback.message:
+        await callback.message.edit_text(summary, reply_markup=kb, parse_mode="HTML")
+    await callback.answer()
+
+
+@router.message(RegistrationStates.referral_code)
+async def msg_ref_code(message: Message, state: FSMContext) -> None:
+    code = (message.text or "").strip().upper()
+    await state.update_data(referral_code_used=code if code else None)
+    data = await state.get_data()
+    summary, kb = _build_confirm_summary(data)
     await state.set_state(RegistrationStates.confirm)
     await message.answer(summary, reply_markup=kb, parse_mode="HTML")
 
