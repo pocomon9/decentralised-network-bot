@@ -5,37 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Decentralised Network — Local Management Console</title>
   <style>
-    :root { --bg: #07140e; --card: #0e2218; --border: #1e4231; --accent: #22c55e; --text: #ecfdf5; --muted: #86efac; }
+    :root { --bg: #07140e; --card: #0e2218; --border: #1e4231; --accent: #22c55e; --danger: #ef4444; --text: #ecfdf5; --muted: #86efac; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
     h1 { margin: 0 0 6px; font-size: 22px; }
     .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .stat .val { font-size: 24px; font-weight: 700; color: var(--accent); }
     .stat .lbl { font-size: 12px; color: #a7f3d0; }
     .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    button { background: var(--accent); color: #052e16; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    button { background: var(--accent); color: #052e16; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer; font-size: 12px; }
     button.sec { background: #14532d; color: var(--text); border: 1px solid var(--border); }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    button.danger { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; overflow-x: auto; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    input, select { background: #05100b; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 8px 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); }
-    #toast { position: fixed; bottom: 20px; right: 20px; background: #14532d; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 8px; display: none; }
+    input, select { background: #05100b; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 7px 10px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 700px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; background: #14532d; color: #86efac; }
+    a { color: #4ade80; }
+    #toast { position: fixed; bottom: 20px; right: 20px; background: #14532d; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 8px; display: none; z-index: 99; }
   </style>
 </head>
 <body>
   <h1>Decentralised Network — Local Management App</h1>
-  <div class="sub">Localhost-only (127.0.0.1:4444) • Private GitHub Sync & Database Editor</div>
+  <div class="sub">Localhost-only (127.0.0.1:4444) • Full Member, Application, Referral & Global College Manager</div>
 
   <div class="grid" id="stats"></div>
 
   <div class="bar">
-    <button onclick="loadData()">Refresh Data</button>
-    <button class="sec" onclick="doAction('sync_github', {})">Sync to Private GitHub Repo</button>
+    <button onclick="loadData()">Refresh All</button>
+    <button class="sec" onclick="doAction('sync_github', {})">Sync Snapshot to Private GitHub Repo</button>
     <button class="sec" onclick="doAction('ping_logtst', {message: 'Local Admin App status check OK'})">Send @Logtst_bot Ping</button>
+  </div>
+
+  <div class="panel">
+    <h3>Pending & Recent Campus Leader Applications</h3>
+    <table id="apps_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Registered Members (View / Edit Role / Add / Remove)</h3>
+    <div class="row">
+      <input id="m_tgid" placeholder="Telegram User ID" />
+      <input id="m_user" placeholder="@username (optional)" />
+      <input id="m_name" placeholder="Full Name" />
+      <input id="m_email" placeholder="Email" />
+      <input id="m_col" placeholder="College Name" />
+      <input id="m_city" placeholder="City" />
+      <input id="m_state" placeholder="State" />
+      <input id="m_country" value="India" placeholder="Country" />
+      <button onclick="addMember()">Add Member</button>
+    </div>
+    <table id="users_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Communities</h3>
+    <table id="comms_tbl"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Referrals</h3>
+    <table id="refs_tbl"></table>
   </div>
 
   <div class="panel">
@@ -47,36 +81,29 @@
       <input id="c_country" placeholder="Country" />
       <button onclick="addCollege()">Add College</button>
     </div>
-  </div>
-
-  <div class="panel">
-    <h3>Colleges (Latest 100)</h3>
+    <h3>Colleges (Latest 150)</h3>
     <table id="colleges_tbl"></table>
   </div>
 
   <div class="panel">
-    <h3>Pending & Recent Applications</h3>
-    <table id="apps_tbl"></table>
-  </div>
-
-  <div class="panel">
-    <h3>Referrals</h3>
-    <table id="refs_tbl"></table>
-  </div>
-
-  <div class="panel">
-    <h3>Registered Members</h3>
-    <table id="users_tbl"></table>
+    <h3>Safety Concern Reports (Confidential)</h3>
+    <table id="safety_tbl"></table>
   </div>
 
   <div id="toast"></div>
 
   <script>
+    const ROLES = [
+      'Individual Member', 'Campus Leader', 'Campus Management Team',
+      'Media Team', 'Technical Team', 'Regional Coordinator',
+      'Central Management', 'Super Admin'
+    ];
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
-      setTimeout(() => el.style.display = 'none', 3000);
+      setTimeout(() => el.style.display = 'none', 3500);
     }
 
     async function doAction(action, payload) {
@@ -88,6 +115,30 @@
       const data = await res.json();
       toast(data.message || 'Done');
       loadData();
+    }
+
+    async function rejectApp(id) {
+      const reason = prompt('Enter reason for rejecting this application:', 'Requirements incomplete');
+      if (reason === null) return;
+      await doAction('reject_application', { id, reason });
+    }
+
+    async function removeMember(id, name) {
+      if (!confirm('Remove member ' + name + '?')) return;
+      await doAction('remove_member', { id });
+    }
+
+    async function addMember() {
+      await doAction('add_member', {
+        telegram_user_id: document.getElementById('m_tgid').value,
+        telegram_username: document.getElementById('m_user').value,
+        full_name: document.getElementById('m_name').value,
+        email: document.getElementById('m_email').value,
+        college: document.getElementById('m_col').value,
+        city: document.getElementById('m_city').value,
+        state: document.getElementById('m_state').value,
+        country: document.getElementById('m_country').value,
+      });
     }
 
     async function addCollege() {
@@ -107,34 +158,72 @@
         `<div class="stat"><div class="val">${v}</div><div class="lbl">${k.toUpperCase()}</div></div>`
       ).join('');
 
-      document.getElementById('colleges_tbl').innerHTML =
-        '<tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th><th>Action</th></tr>' +
-        d.colleges.map(c => `<tr>
-          <td>${c.college_code}</td><td>${c.official_name}</td>
-          <td>${c.city}, ${c.state}, ${c.country}</td><td>${c.branch_status}</td>
-          <td><button class="sec" onclick="doAction('update_college_status', {id:'${c.id}', branch_status:'RECRUITMENT_REOPENED'})">Reopen</button></td>
-        </tr>`).join('');
-
       document.getElementById('apps_tbl').innerHTML =
-        '<tr><th>ID</th><th>Status</th><th>Motivation</th><th>Action</th></tr>' +
+        '<tr><th>Date</th><th>Applicant</th><th>Email & Telegram</th><th>College</th><th>Community</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
         d.applications.map(a => `<tr>
-          <td>${a.id.slice(0,8)}</td><td>${a.status}</td><td>${a.motivation}</td>
-          <td><button onclick="doAction('approve_application', {id:'${a.id}'})">Approve</button></td>
-        </tr>`).join('');
-
-      document.getElementById('refs_tbl').innerHTML =
-        '<tr><th>ID</th><th>Status</th><th>Reason</th><th>Action</th></tr>' +
-        d.referrals.map(r => `<tr>
-          <td>${r.id.slice(0,8)}</td><td>${r.status}</td><td>${r.flag_reason || '-'}</td>
+          <td>${a.created_at}</td>
+          <td><b>${a.applicant_name}</b><br><span class="badge">${a.member_id}</span></td>
+          <td>${a.applicant_email}<br><small>${a.applicant_telegram}</small></td>
+          <td>${a.college_name}<br><small>${a.college_location}</small></td>
+          <td><b>${a.community_name}</b> (${a.community_platform})${a.community_link ? '<br><a href="'+a.community_link+'" target="_blank">Invite Link</a>' : ''}</td>
+          <td>${a.motivation}${a.review_reason ? '<br><small>Note: '+a.review_reason+'</small>' : ''}</td>
+          <td><span class="badge">${a.status}</span></td>
           <td>
-            <button onclick="doAction('review_referral', {id:'${r.id}', decision:'SUCCESSFUL'})">Verify</button>
-            <button class="sec" onclick="doAction('review_referral', {id:'${r.id}', decision:'REJECTED'})">Reject</button>
+            <button onclick="doAction('approve_application', {id:'${a.id}'})">Approve</button>
+            <button class="danger" onclick="rejectApp('${a.id}')">Reject</button>
           </td>
         </tr>`).join('');
 
       document.getElementById('users_tbl').innerHTML =
-        '<tr><th>Member ID</th><th>Name</th><th>College</th><th>Role</th></tr>' +
-        d.users.map(u => `<tr><td>${u.member_id}</td><td>${u.full_name}</td><td>${u.college}</td><td>${u.role}</td></tr>`).join('');
+        '<tr><th>Member ID</th><th>Name & Joined</th><th>Email</th><th>Telegram ID / User</th><th>College & Location</th><th>Course / Dept / Skills</th><th>Role</th><th>Actions</th></tr>' +
+        d.users.map(u => `<tr>
+          <td><span class="badge">${u.member_id}</span></td>
+          <td><b>${u.full_name}</b> (Age: ${u.age || '-'})<br><small>${u.created_at}</small></td>
+          <td>${u.email}</td>
+          <td>${u.telegram_user_id}<br><small>${u.telegram_username}</small></td>
+          <td>${u.college}<br><small>${u.location}</small></td>
+          <td>${u.course}<br><small>${u.department} • ${u.skills}</small></td>
+          <td>
+            <select onchange="doAction('update_member_role', {id:'${u.id}', role:this.value})">
+              ${ROLES.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </td>
+          <td><button class="danger" onclick="removeMember('${u.id}', '${u.full_name.replace(/'/g, '')}')">Remove</button></td>
+        </tr>`).join('');
+
+      document.getElementById('comms_tbl').innerHTML =
+        '<tr><th>Name</th><th>Platform</th><th>Members</th><th>Status</th><th>Invite Link</th><th>Created</th></tr>' +
+        d.communities.map(cm => `<tr>
+          <td><b>${cm.name}</b></td><td>${cm.platform}</td><td>${cm.member_count}</td>
+          <td><span class="badge">${cm.status}</span></td>
+          <td>${cm.invite_link ? '<a href="'+cm.invite_link+'" target="_blank">Link</a>' : '-'}</td>
+          <td>${cm.created_at}</td>
+        </tr>`).join('');
+
+      document.getElementById('refs_tbl').innerHTML =
+        '<tr><th>Date</th><th>Referrer</th><th>Referred</th><th>College</th><th>Status</th><th>Reason</th><th>Actions</th></tr>' +
+        d.referrals.map(r => `<tr>
+          <td>${r.created_at}</td><td>${r.referrer}</td><td>${r.referred}</td>
+          <td>${r.college}</td><td><span class="badge">${r.status}</span></td><td>${r.flag_reason}</td>
+          <td>
+            <button onclick="doAction('review_referral', {id:'${r.id}', decision:'SUCCESSFUL'})">Verify</button>
+            <button class="danger" onclick="doAction('review_referral', {id:'${r.id}', decision:'REJECTED'})">Reject</button>
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('colleges_tbl').innerHTML =
+        '<tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th><th>Action</th></tr>' +
+        d.colleges.map(c => `<tr>
+          <td>${c.college_code}</td><td>${c.official_name}</td>
+          <td>${c.city}, ${c.state}, ${c.country}</td><td><span class="badge">${c.branch_status}</span></td>
+          <td><button class="sec" onclick="doAction('update_college_status', {id:'${c.id}', branch_status:'RECRUITMENT_REOPENED'})">Reopen</button></td>
+        </tr>`).join('');
+
+      document.getElementById('safety_tbl').innerHTML =
+        '<tr><th>Date</th><th>Category</th><th>Description</th><th>Status</th></tr>' +
+        d.safety_reports.map(rp => `<tr>
+          <td>${rp.created_at}</td><td><b>${rp.category}</b></td><td>${rp.description}</td><td><span class="badge">${rp.status}</span></td>
+        </tr>`).join('');
     }
     loadData();
   </script>
