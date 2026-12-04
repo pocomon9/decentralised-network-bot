@@ -1,4 +1,5 @@
 import io
+import urllib.parse
 from pathlib import Path
 
 import qrcode
@@ -86,3 +87,15 @@ def build_short_invite_message(referral_link: str, referral_code: str) -> str:
         f"<b>Referral Code:</b> <code>{referral_code}</code>\n\n"
         "For any query, contact <b>Help &amp; Support</b> inside the bot."
     )
+
+
+def build_whatsapp_share_url(referral_link: str, referral_code: str) -> str:
+    plain_text = (
+        "Hey! We're building something for college students called *Decentralised Network*.\n\n"
+        "Students create independent communities at their own colleges, build teams, connect with other colleges, "
+        "and access hackathons, workshops, and tech opportunities.\n\n"
+        f"Join here: {referral_link}\n"
+        f"Referral Code: {referral_code}\n\n"
+        "For any query, contact Help & Support inside the bot."
+    )
+    return f"https://wa.me/?text={urllib.parse.quote(plain_text)}"

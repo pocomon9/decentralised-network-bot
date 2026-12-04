@@ -19,6 +19,7 @@ from services.communities import (
 from services.poster import (
     build_launch_caption,
     build_short_invite_message,
+    build_whatsapp_share_url,
     generate_referral_poster_bytes,
     get_clean_poster_bytes,
 )
@@ -228,12 +229,17 @@ async def cb_my_referrals(callback: CallbackQuery) -> None:
         "<i>Requirement: 3 verified nominees from 3 different colleges (excluding your own). "
         "Reciprocal referrals and cycles are excluded.</i>"
     )
+    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
+    tg_url = f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={share_text}"
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="Get Shareable Poster + QR", callback_data="ref:poster")],
             [InlineKeyboardButton(text="Get Shareable Poster Only", callback_data="ref:poster_only")],
             [InlineKeyboardButton(text="Get Short Invite Message", callback_data="ref:shortmsg")],
-            [InlineKeyboardButton(text="Share Referral Link", url=f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={share_text}")],
+            [
+                InlineKeyboardButton(text="Share on WhatsApp", url=wa_url),
+                InlineKeyboardButton(text="Share on Telegram", url=tg_url),
+            ],
             [InlineKeyboardButton(text="Back to Main Menu", callback_data="menu:home")],
         ]
     )
@@ -254,10 +260,14 @@ async def cb_ref_poster(callback: CallbackQuery) -> None:
     await callback.answer("Generating your personalized referral poster + QR...")
     poster_bytes = generate_referral_poster_bytes(dash["referral_link"], dash["referral_code"])
     caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
+    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
     if callback.message:
         await callback.message.answer_photo(
             photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_qr_{dash['referral_code']}.jpg"),
             caption=caption,
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="Share Invite on WhatsApp", url=wa_url)]]
+            ),
             parse_mode="HTML",
         )
 
@@ -274,10 +284,14 @@ async def cb_ref_poster_only(callback: CallbackQuery) -> None:
     await callback.answer("Sending shareable poster...")
     poster_bytes = get_clean_poster_bytes()
     caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
+    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
     if callback.message and poster_bytes:
         await callback.message.answer_photo(
             photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_{dash['referral_code']}.jpg"),
             caption=caption,
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="Share Invite on WhatsApp", url=wa_url)]]
+            ),
             parse_mode="HTML",
         )
 
@@ -292,13 +306,17 @@ async def cb_ref_shortmsg(callback: CallbackQuery) -> None:
         dash = await get_referral_dashboard(session, user)
 
     msg_text = build_short_invite_message(dash["referral_link"], dash["referral_code"])
+    wa_url = build_whatsapp_share_url(dash["referral_link"], dash["referral_code"])
     if callback.message:
         await callback.message.answer(
             msg_text,
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="Share on WhatsApp", url=wa_url)]]
+            ),
             parse_mode="HTML",
             disable_web_page_preview=True,
         )
-    await callback.answer("Ready to forward!")
+    await callback.answer("Ready to share!")
 
 
 @router.callback_query(F.data == "menu:explore_communities")
