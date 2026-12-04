@@ -155,13 +155,14 @@
         ? cachedApps.filter(a => a.status === 'PENDING_REVIEW' || a.status === 'SUBMITTED')
         : cachedApps;
       document.getElementById('apps_tbl').innerHTML =
-        '<tr><th>Date</th><th>Applicant</th><th>Email &amp; Telegram</th><th>College</th><th>Community</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
-        (rows.length === 0 ? '<tr><td colspan="8">No matching applications.</td></tr>' : rows.map(a => `<tr>
+        '<tr><th>Date</th><th>Applicant</th><th>Email &amp; Telegram</th><th>College</th><th>Community</th><th>Referrals</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
+        (rows.length === 0 ? '<tr><td colspan="9">No matching applications.</td></tr>' : rows.map(a => `<tr>
           <td>${a.created_at}</td>
           <td><b>${a.applicant_name}</b><br><span class="badge">${a.member_id}</span></td>
           <td>${a.applicant_email}<br><small>${a.applicant_telegram}</small></td>
           <td>${a.college_name}<br><small>${a.college_location}</small></td>
           <td><b>${a.community_name}</b> (${a.community_platform})${a.community_link ? '<br><a href="'+a.community_link+'" target="_blank">Invite Link</a>' : ''}</td>
+          <td><b>${a.ref_colleges} / 3</b> colleges<br><small>Total: ${a.ref_total} • OK: ${a.ref_successful}</small></td>
           <td>${a.motivation}${a.review_reason ? '<br><small>Note: '+a.review_reason+'</small>' : ''}</td>
           <td><span class="badge">${a.status}</span></td>
           <td>
@@ -281,14 +282,14 @@
       renderApps();
 
       document.getElementById('users_tbl').innerHTML =
-        '<tr><th>Member ID</th><th>Name &amp; Joined</th><th>Email</th><th>Telegram ID / User</th><th>College &amp; Location</th><th>Course / Dept / Skills</th><th>Role</th><th>Actions</th></tr>' +
+        '<tr><th>Member ID</th><th>Name &amp; Joined</th><th>Email &amp; Telegram</th><th>College &amp; Location</th><th>Course / Dept / Skills</th><th>Referrals &amp; Code</th><th>Role</th><th>Actions</th></tr>' +
         d.users.map(u => `<tr>
           <td><span class="badge">${u.member_id}</span></td>
           <td><b>${u.full_name}</b> (Age: ${u.age || '-'})<br><small>${u.created_at}</small></td>
-          <td>${u.email}</td>
-          <td>${u.telegram_user_id}<br><small>${u.telegram_username}</small></td>
+          <td>${u.email}<br><small>${u.telegram_user_id} (${u.telegram_username})</small></td>
           <td>${u.college}<br><small>${u.location}</small></td>
           <td>${u.course}<br><small>${u.department} • ${u.skills}</small></td>
+          <td>Code: <code>${u.referral_code}</code><br><b>${u.ref_colleges} / 3</b> colleges (Total: ${u.ref_total}, OK: ${u.ref_successful}, Pend: ${u.ref_pending})<br><small>By: ${u.referred_by}</small></td>
           <td>
             <select onchange="doAction('update_member_role', {id:'${u.id}', role:this.value})">
               ${ROLES.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}

@@ -80,6 +80,19 @@ async def fetch_overview() -> dict:
         for sk in all_skills:
             skills_map.setdefault(sk.user_id, []).append(sk.skill_name)
 
+        all_refs = (await session.execute(select(Referral))).scalars().all()
+        ref_stats: dict[str, dict] = {}
+        for r in all_refs:
+            st = ref_stats.setdefault(r.referrer_user_id, {"total": 0, "successful": 0, "pending": 0, "colleges": set()})
+            st["total"] += 1
+            if r.status == "SUCCESSFUL":
+                st["successful"] += 1
+                ref_user = user_map.get(r.referrer_user_id)
+                if r.referred_college_id and (not ref_user or r.referred_college_id != ref_user.college_id):
+                    st["colleges"].add(r.referred_college_id)
+            elif r.status in {"REGISTERED", "APPLICATION_INCOMPLETE", "PENDING_VERIFICATION"}:
+                st["pending"] += 1
+
         users = [
             {
                 "id": u.id,
@@ -94,6 +107,16 @@ async def fetch_overview() -> dict:
                 "course": f"{u.course} ({u.academic_year})".strip(),
                 "department": u.preferred_department,
                 "skills": ", ".join(skills_map.get(u.id, [])) or "-",
+                "referral_code": u.referral_code,
+                "referred_by": (
+                    f"{user_map[u.referred_by_user_id].full_name} ({user_map[u.referred_by_user_id].member_id})"
+                    if u.referred_by_user_id and u.referred_by_user_id in user_map
+                    else "-"
+                ),
+                "ref_total": ref_stats.get(u.id, {}).get("total", 0),
+                "ref_successful": ref_stats.get(u.id, {}).get("successful", 0),
+                "ref_pending": ref_stats.get(u.id, {}).get("pending", 0),
+                "ref_colleges": len(ref_stats.get(u.id, {}).get("colleges", set())),
                 "role": u.role,
                 "created_at": _fmt_dt(u.created_at),
             }
@@ -172,6 +195,9 @@ async def fetch_overview() -> dict:
                 "community_name": cm.name if cm else "Not submitted yet",
                 "community_platform": cm.platform if cm else "-",
                 "community_link": cm.invite_link if cm else "",
+                "ref_total": ref_stats.get(a.user_id, {}).get("total", 0),
+                "ref_successful": ref_stats.get(a.user_id, {}).get("successful", 0),
+                "ref_colleges": len(ref_stats.get(a.user_id, {}).get("colleges", set())),
             })
 
         refs_rows = (
