@@ -78,6 +78,16 @@ async def register_student(
     if existing is not None:
         raise ValueError("A member profile already exists for this Telegram account.")
 
+    # If a soft-deleted profile previously held this Telegram ID, archive its ID so re-registration works cleanly
+    archived = (
+        await session.execute(
+            select(User).where(User.telegram_user_id == telegram_user_id, User.deleted_at.is_not(None))
+        )
+    ).scalar_one_or_none()
+    if archived is not None:
+        archived.telegram_user_id = -int(datetime.now(timezone.utc).timestamp() * 1000)
+        await session.flush()
+
     if not consented:
         raise ValueError("Explicit consent is required before storing registration information.")
 

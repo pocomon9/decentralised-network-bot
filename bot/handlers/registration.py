@@ -568,6 +568,9 @@ async def cb_reg_confirm(callback: CallbackQuery, state: FSMContext) -> None:
         await state.clear()
         await callback.answer()
         return
+    except Exception:
+        await callback.answer("Registration could not be completed. Please try again.", show_alert=True)
+        return
 
     await state.clear()
     link = build_referral_link(user.referral_code)
