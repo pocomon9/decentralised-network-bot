@@ -73,7 +73,8 @@ def build_launch_caption(referral_link: str, referral_code: str) -> str:
         "🌱 <i>Independent Communities. Shared Opportunities.</i>\n\n"
         f"<b>Join here:</b> {referral_link}\n"
         f"<b>Referral Code:</b> <code>{referral_code}</code>\n\n"
-        "For any query, contact <b>Help &amp; Support</b> inside the bot."
+        "For any query, contact <b>Help &amp; Support</b> inside the bot.\n\n"
+        "<i>Tip: Tap Share/Forward on this image (or Save) to post the poster on WhatsApp, Instagram, or LinkedIn.</i>"
     )
 
 
