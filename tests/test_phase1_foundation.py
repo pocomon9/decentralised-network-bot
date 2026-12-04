@@ -45,3 +45,4 @@ def test_dispatcher_registers_start_router():
     dp = create_dispatcher()
     router_names = [r.name for r in dp.sub_routers]
     assert "start_router" in router_names
+    assert "admin_router" not in router_names

@@ -1,10 +1,13 @@
-from aiogram import F, Router
+from aiogram import Bot, F, Router
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy import func, select
 
 from bot.states.forms import AdminStates
+from config.settings import get_settings
 from database.connection import get_db_session
 from database.models.core import (
     Application,
@@ -328,17 +331,22 @@ async def msg_announce_title(message: Message, state: FSMContext) -> None:
 async def msg_announce_body(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
     await state.clear()
-    async with get_db_session() as session:
-        ann = await send_targeted_announcement(
-            session,
-            admin_telegram_id=message.from_user.id,
-            title=data["ann_title"],
-            body=(message.text or "").strip(),
-            target_audience=data["ann_audience"],
-            bot=message.bot,
-        )
+    settings = get_settings()
+    main_bot = Bot(token=settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    try:
+        async with get_db_session() as session:
+            ann = await send_targeted_announcement(
+                session,
+                admin_telegram_id=message.from_user.id,
+                title=data["ann_title"],
+                body=(message.text or "").strip(),
+                target_audience=data["ann_audience"],
+                bot=main_bot,
+            )
+    finally:
+        await main_bot.session.close()
     await message.answer(
-        f"Announcement <b>{ann.title}</b> delivered to {ann.sent_count} recipient(s).",
+        f"Announcement <b>{ann.title}</b> delivered via @{settings.bot_username} to {ann.sent_count} recipient(s).",
         reply_markup=admin_menu_kb(),
         parse_mode="HTML",
     )

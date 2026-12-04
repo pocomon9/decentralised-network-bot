@@ -33,14 +33,13 @@ if sys.platform.startswith("win"):
 
 
 def create_dispatcher() -> Dispatcher:
-    """Create and configure the Aiogram Dispatcher with all routers."""
+    """Create and configure the Aiogram Dispatcher for the public student bot (NO admin commands)."""
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(start_router)
     dp.include_router(registration_router)
     dp.include_router(colleges_router)
     dp.include_router(leadership_router)
     dp.include_router(info_router)
-    dp.include_router(admin_router)
     return dp
 
 
@@ -90,6 +89,7 @@ async def run_polling() -> None:
         )
         admin_dp = Dispatcher(storage=MemoryStorage())
         admin_dp.include_router(logtst_router)
+        admin_dp.include_router(admin_router)
         await admin_bot.delete_webhook(drop_pending_updates=False)
         tasks.append(admin_dp.start_polling(admin_bot))
         logger.info("Starting @Logtst_bot Admin Terminal in polling mode...")
