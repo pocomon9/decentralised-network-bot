@@ -1,7 +1,7 @@
 import urllib.parse
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import BufferedInputFile, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy import select
 
 from bot.keyboards.main_menu import build_back_to_menu_keyboard
@@ -15,6 +15,11 @@ from services.communities import (
     create_campus_community,
     list_public_communities,
     submit_nominee_application,
+)
+from services.poster import (
+    build_launch_caption,
+    build_short_invite_message,
+    generate_referral_poster_bytes,
 )
 from services.referrals import get_referral_dashboard
 from services.registration import get_user_by_telegram_id
@@ -224,6 +229,8 @@ async def cb_my_referrals(callback: CallbackQuery) -> None:
     )
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="Get Shareable Poster + QR", callback_data="ref:poster")],
+            [InlineKeyboardButton(text="Get Short Invite Message", callback_data="ref:shortmsg")],
             [InlineKeyboardButton(text="Share Referral Link", url=f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={share_text}")],
             [InlineKeyboardButton(text="Back to Main Menu", callback_data="menu:home")],
         ]
@@ -231,6 +238,49 @@ async def cb_my_referrals(callback: CallbackQuery) -> None:
     if callback.message:
         await callback.message.edit_text(text, reply_markup=kb, parse_mode="HTML", disable_web_page_preview=True)
     await callback.answer()
+
+
+@router.callback_query(F.data == "ref:poster")
+async def cb_ref_poster(callback: CallbackQuery) -> None:
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, callback.from_user.id)
+        if not user:
+            await callback.answer("Register first via Join Network.", show_alert=True)
+            return
+        dash = await get_referral_dashboard(session, user)
+
+    await callback.answer("Generating your personalized referral poster...")
+    poster_bytes = generate_referral_poster_bytes(dash["referral_link"], dash["referral_code"])
+    caption = build_launch_caption(
+        dash["referral_link"], dash["referral_code"], get_settings().network_manager_url
+    )
+    if callback.message:
+        await callback.message.answer_photo(
+            photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_{dash['referral_code']}.jpg"),
+            caption=caption,
+            parse_mode="HTML",
+        )
+
+
+@router.callback_query(F.data == "ref:shortmsg")
+async def cb_ref_shortmsg(callback: CallbackQuery) -> None:
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, callback.from_user.id)
+        if not user:
+            await callback.answer("Register first via Join Network.", show_alert=True)
+            return
+        dash = await get_referral_dashboard(session, user)
+
+    msg_text = build_short_invite_message(
+        dash["referral_link"], dash["referral_code"], get_settings().network_manager_url
+    )
+    if callback.message:
+        await callback.message.answer(
+            msg_text,
+            parse_mode="HTML",
+            disable_web_page_preview=True,
+        )
+    await callback.answer("Ready to forward!")
 
 
 @router.callback_query(F.data == "menu:explore_communities")

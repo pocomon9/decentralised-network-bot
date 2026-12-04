@@ -1,0 +1,81 @@
+import io
+from pathlib import Path
+
+import qrcode
+from PIL import Image, ImageDraw
+
+POSTER_PATH = Path(__file__).resolve().parent.parent / "bot" / "assets" / "launch_poster.jpg"
+
+
+def generate_referral_poster_bytes(referral_link: str, referral_code: str) -> bytes:
+    """
+    Generate a personalized launch poster with a scannable QR code for the user's
+    referral link, overlaid cleanly in the bottom-right corner with a crisp white border.
+    """
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=2,
+    )
+    qr.add_data(referral_link)
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="#07140e", back_color="#ffffff").convert("RGB")
+
+    if not POSTER_PATH.exists():
+        buf = io.BytesIO()
+        qr_img.save(buf, format="PNG")
+        return buf.getvalue()
+
+    poster = Image.open(POSTER_PATH).convert("RGB")
+    pw, ph = poster.size
+
+    qr_size = max(120, int(pw * 0.21))
+    qr_img = qr_img.resize((qr_size, qr_size), Image.Resampling.NEAREST)
+
+    pad = 8
+    card_w = qr_size + pad * 2
+    card_h = qr_size + pad * 2 + 22
+    card = Image.new("RGB", (card_w, card_h), "#ffffff")
+    card.paste(qr_img, (pad, pad))
+
+    draw = ImageDraw.Draw(card)
+    label = f"CODE: {referral_code}"
+    draw.text((pad + 4, qr_size + pad + 4), label, fill="#07140e")
+
+    margin = max(14, int(pw * 0.025))
+    pos = (pw - card_w - margin, ph - card_h - margin)
+    poster.paste(card, pos)
+
+    out = io.BytesIO()
+    poster.save(out, format="JPEG", quality=92)
+    return out.getvalue()
+
+
+def build_launch_caption(referral_link: str, referral_code: str, manager_url: str) -> str:
+    return (
+        "🌐 <b>DECENTRALISED NETWORK — YOUR CAMPUS. YOUR COMMUNITY. ONE CONNECTED NETWORK.</b>\n\n"
+        "Are you interested in building something meaningful at your college?\n"
+        "We're connecting students from different colleges, cities and countries through independent campus communities.\n\n"
+        "🚀 Create your own campus community.\n"
+        "👥 Build and manage your student team.\n"
+        "🌍 Connect with students from other colleges.\n"
+        "🏆 Explore hackathons, workshops and competitions.\n"
+        "💻 Discover Web3, Blockchain, AI/ML and development opportunities.\n\n"
+        "🌱 <i>Independent Communities. Shared Opportunities.</i>\n\n"
+        f"<b>Join here:</b> {referral_link}\n"
+        f"<b>Referral Code:</b> <code>{referral_code}</code>\n"
+        f"<b>Network Manager:</b> {manager_url}"
+    )
+
+
+def build_short_invite_message(referral_link: str, referral_code: str, manager_url: str) -> str:
+    return (
+        "Hey! We're building something for college students called <b>Decentralised Network</b>. 🌐\n\n"
+        "The idea is simple: students create independent communities at their own colleges, "
+        "build teams, connect with other colleges and access hackathons, workshops, and tech opportunities.\n\n"
+        "Would you be interested in establishing a community at your college?\n\n"
+        f"<b>Join:</b> {referral_link}\n"
+        f"<b>Referral Code:</b> <code>{referral_code}</code>\n"
+        f"<b>Network Manager:</b> {manager_url}"
+    )
