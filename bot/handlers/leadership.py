@@ -20,6 +20,7 @@ from services.poster import (
     build_launch_caption,
     build_short_invite_message,
     generate_referral_poster_bytes,
+    get_clean_poster_bytes,
 )
 from services.referrals import get_referral_dashboard
 from services.registration import get_user_by_telegram_id
@@ -230,6 +231,7 @@ async def cb_my_referrals(callback: CallbackQuery) -> None:
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="Get Shareable Poster + QR", callback_data="ref:poster")],
+            [InlineKeyboardButton(text="Get Shareable Poster Only", callback_data="ref:poster_only")],
             [InlineKeyboardButton(text="Get Short Invite Message", callback_data="ref:shortmsg")],
             [InlineKeyboardButton(text="Share Referral Link", url=f"https://t.me/share/url?url={urllib.parse.quote(dash['referral_link'])}&text={share_text}")],
             [InlineKeyboardButton(text="Back to Main Menu", callback_data="menu:home")],
@@ -249,12 +251,30 @@ async def cb_ref_poster(callback: CallbackQuery) -> None:
             return
         dash = await get_referral_dashboard(session, user)
 
-    await callback.answer("Generating your personalized referral poster...")
+    await callback.answer("Generating your personalized referral poster + QR...")
     poster_bytes = generate_referral_poster_bytes(dash["referral_link"], dash["referral_code"])
-    caption = build_launch_caption(
-        dash["referral_link"], dash["referral_code"], get_settings().network_manager_url
-    )
+    caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
     if callback.message:
+        await callback.message.answer_photo(
+            photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_qr_{dash['referral_code']}.jpg"),
+            caption=caption,
+            parse_mode="HTML",
+        )
+
+
+@router.callback_query(F.data == "ref:poster_only")
+async def cb_ref_poster_only(callback: CallbackQuery) -> None:
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, callback.from_user.id)
+        if not user:
+            await callback.answer("Register first via Join Network.", show_alert=True)
+            return
+        dash = await get_referral_dashboard(session, user)
+
+    await callback.answer("Sending shareable poster...")
+    poster_bytes = get_clean_poster_bytes()
+    caption = build_launch_caption(dash["referral_link"], dash["referral_code"])
+    if callback.message and poster_bytes:
         await callback.message.answer_photo(
             photo=BufferedInputFile(poster_bytes, filename=f"decentralised_network_{dash['referral_code']}.jpg"),
             caption=caption,
@@ -271,9 +291,7 @@ async def cb_ref_shortmsg(callback: CallbackQuery) -> None:
             return
         dash = await get_referral_dashboard(session, user)
 
-    msg_text = build_short_invite_message(
-        dash["referral_link"], dash["referral_code"], get_settings().network_manager_url
-    )
+    msg_text = build_short_invite_message(dash["referral_link"], dash["referral_code"])
     if callback.message:
         await callback.message.answer(
             msg_text,

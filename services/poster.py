@@ -7,6 +7,13 @@ from PIL import Image, ImageDraw
 POSTER_PATH = Path(__file__).resolve().parent.parent / "bot" / "assets" / "launch_poster.jpg"
 
 
+def get_clean_poster_bytes() -> bytes:
+    """Return the original launch poster bytes without QR overlay."""
+    if POSTER_PATH.exists():
+        return POSTER_PATH.read_bytes()
+    return b""
+
+
 def generate_referral_poster_bytes(referral_link: str, referral_code: str) -> bytes:
     """
     Generate a personalized launch poster with a scannable QR code for the user's
@@ -52,7 +59,7 @@ def generate_referral_poster_bytes(referral_link: str, referral_code: str) -> by
     return out.getvalue()
 
 
-def build_launch_caption(referral_link: str, referral_code: str, manager_url: str) -> str:
+def build_launch_caption(referral_link: str, referral_code: str) -> str:
     return (
         "🌐 <b>DECENTRALISED NETWORK — YOUR CAMPUS. YOUR COMMUNITY. ONE CONNECTED NETWORK.</b>\n\n"
         "Are you interested in building something meaningful at your college?\n"
@@ -64,18 +71,18 @@ def build_launch_caption(referral_link: str, referral_code: str, manager_url: st
         "💻 Discover Web3, Blockchain, AI/ML and development opportunities.\n\n"
         "🌱 <i>Independent Communities. Shared Opportunities.</i>\n\n"
         f"<b>Join here:</b> {referral_link}\n"
-        f"<b>Referral Code:</b> <code>{referral_code}</code>\n"
-        f"<b>Network Manager:</b> {manager_url}"
+        f"<b>Referral Code:</b> <code>{referral_code}</code>\n\n"
+        "For any query, contact <b>Help &amp; Support</b> inside the bot."
     )
 
 
-def build_short_invite_message(referral_link: str, referral_code: str, manager_url: str) -> str:
+def build_short_invite_message(referral_link: str, referral_code: str) -> str:
     return (
         "Hey! We're building something for college students called <b>Decentralised Network</b>. 🌐\n\n"
         "The idea is simple: students create independent communities at their own colleges, "
         "build teams, connect with other colleges and access hackathons, workshops, and tech opportunities.\n\n"
         "Would you be interested in establishing a community at your college?\n\n"
         f"<b>Join:</b> {referral_link}\n"
-        f"<b>Referral Code:</b> <code>{referral_code}</code>\n"
-        f"<b>Network Manager:</b> {manager_url}"
+        f"<b>Referral Code:</b> <code>{referral_code}</code>\n\n"
+        "For any query, contact <b>Help &amp; Support</b> inside the bot."
     )

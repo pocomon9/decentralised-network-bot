@@ -207,7 +207,7 @@ async def cb_city_colleges(callback: CallbackQuery, state: FSMContext) -> None:
     if nav:
         rows.append(nav)
     rows.append([InlineKeyboardButton(text="College Not Listed? Submit Here", callback_data="col:unlisted_start")])
-    rows.append([InlineKeyboardButton(text="Contact Manager", url=get_settings().network_manager_url)])
+    rows.append([InlineKeyboardButton(text="Help & Support", callback_data="menu:help_support")])
     rows.append([InlineKeyboardButton(text="Back to Cities", callback_data=f"col:sidx:{sidx}:0")])
 
     if callback.message:

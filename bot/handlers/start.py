@@ -34,13 +34,12 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
 
 @router.message(Command("help"))
 async def cmd_help(message: Message) -> None:
-    """Handle /help with clear guidance and Network Manager contact."""
-    settings = get_settings()
+    """Handle /help with clear guidance."""
     text = (
-        "<b>Decentralised Network — Help & Support</b>\n\n"
+        "<b>Decentralised Network — Help &amp; Support</b>\n\n"
         "Use /start at any time to return to the main menu.\n"
-        f"For official community setup or unlisted college assistance, contact the Network Manager:\n"
-        f"{settings.network_manager_url}\n\n"
+        "For any query, open <b>Help &amp; Support</b> from the Main Menu or use "
+        "<b>Guidelines &amp; Policies → Report a Safety Concern</b>.\n\n"
         "<i>Note: This bot is not an emergency response service. If anyone is in immediate danger, "
         "contact local emergency services first.</i>"
     )
@@ -73,11 +72,11 @@ async def cb_home(callback: CallbackQuery, state: FSMContext) -> None:
 @router.callback_query(F.data == "menu:help_support")
 async def cb_help_support(callback: CallbackQuery) -> None:
     """Show Help & Support details."""
-    settings = get_settings()
     text = (
-        "<b>Help & Support</b>\n\n"
+        "<b>Help &amp; Support</b>\n\n"
         "Select any option from the Main Menu to navigate Decentralised Network.\n"
-        f"Network Manager: {settings.network_manager_url}\n\n"
+        "For any query, you can also submit an unlisted college, review Guidelines &amp; Policies, "
+        "or report a concern confidentially.\n\n"
         "<i>Emergency Disclaimer: This bot is not an emergency service. In immediate danger, "
         "contact your local emergency authorities first.</i>"
     )

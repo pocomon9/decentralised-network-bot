@@ -295,7 +295,7 @@ async def cb_reg_city_select(callback: CallbackQuery, state: FSMContext) -> None
     if nav:
         rows.append(nav)
     rows.append([InlineKeyboardButton(text="College Not Listed (Enter Name)", callback_data="regcol_manual")])
-    rows.append([InlineKeyboardButton(text="Contact Manager", url=get_settings().network_manager_url)])
+    rows.append([InlineKeyboardButton(text="Help & Support", callback_data="menu:help_support")])
     rows.append([InlineKeyboardButton(text="Back to Cities", callback_data=f"regs:{sidx}:0")])
 
     if callback.message:

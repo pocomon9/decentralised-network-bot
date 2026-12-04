@@ -215,8 +215,20 @@ async def test_admin_authorization_and_announcement_targeting(db_session):
 
 
 def test_referral_poster_qr_generation():
-    from services.poster import build_launch_caption, build_short_invite_message, generate_referral_poster_bytes
-    img_bytes = generate_referral_poster_bytes("https://t.me/NeonMetropolish_bot?start=DNTEST01", "DNTEST01")
+    from services.poster import (
+        build_launch_caption,
+        build_short_invite_message,
+        generate_referral_poster_bytes,
+        get_clean_poster_bytes,
+    )
+    img_bytes = generate_referral_poster_bytes("https://t.me/DecentralisedCommunity_Bot?start=DNTEST01", "DNTEST01")
+    clean_bytes = get_clean_poster_bytes()
     assert len(img_bytes) > 1000
-    assert "DNTEST01" in build_launch_caption("https://t.me/NeonMetropolish_bot?start=DNTEST01", "DNTEST01", "https://t.me/dhruv2424")
-    assert "dhruv2424" in build_short_invite_message("https://t.me/NeonMetropolish_bot?start=DNTEST01", "DNTEST01", "https://t.me/dhruv2424")
+    assert len(clean_bytes) > 1000
+    cap = build_launch_caption("https://t.me/DecentralisedCommunity_Bot?start=DNTEST01", "DNTEST01")
+    short = build_short_invite_message("https://t.me/DecentralisedCommunity_Bot?start=DNTEST01", "DNTEST01")
+    assert "DNTEST01" in cap
+    assert "Help &amp; Support" in cap
+    assert "dhruv2424" not in cap
+    assert "Help &amp; Support" in short
+    assert "dhruv2424" not in short
