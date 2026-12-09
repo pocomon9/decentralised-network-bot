@@ -32,7 +32,7 @@ jobs:
           SUPER_ADMIN_IDS: ${{ secrets.SUPER_ADMIN_IDS }}
           NETWORK_MANAGER_URL: ${{ secrets.NETWORK_MANAGER_URL }}
           GH_PAT: ${{ secrets.GH_PAT }}
-          GITHUB_DATA_REPO: ${{ github.repository }}
+          GITHUB_DATA_REPO: ${{ secrets.DATA_REPO }}
           BOT_PROFILE: "profile-3"
           NEXT_WORKFLOW: "bot_profile_1.yml"
           MAX_RUNTIME_SECONDS: "18900"

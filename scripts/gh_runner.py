@@ -41,8 +41,8 @@ signal.signal(signal.SIGTERM, _handle_signal)
 signal.signal(signal.SIGINT, _handle_signal)
 
 
-def _repo_url() -> str:
-    repo = os.environ.get("GITHUB_REPOSITORY", "pocomon9/decentralised-network-bot")
+def _data_repo_url() -> str:
+    repo = os.environ.get("GITHUB_DATA_REPO") or "pocomon9/decentralised-network-data"
     token = os.environ.get("GH_PAT") or os.environ.get("GITHUB_TOKEN", "")
     if token:
         return f"https://x-access-token:{token}@github.com/{repo}.git"
@@ -51,7 +51,7 @@ def _repo_url() -> str:
 
 def pull_db_from_state_branch() -> None:
     """Download the latest decentralised_network.db from the `db-state` branch if it exists."""
-    url = _repo_url()
+    url = _data_repo_url()
     with tempfile.TemporaryDirectory() as tmp:
         res = subprocess.run(
             ["git", "clone", "--depth", "1", "--branch", DB_BRANCH, url, tmp],
@@ -85,7 +85,7 @@ def push_db_to_state_branch(commit_msg: str) -> bool:
     """Push a safe SQLite snapshot of decentralised_network.db to the `db-state` orphan branch."""
     if not DB_PATH.exists():
         return False
-    url = _repo_url()
+    url = _data_repo_url()
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         clone_res = subprocess.run(
