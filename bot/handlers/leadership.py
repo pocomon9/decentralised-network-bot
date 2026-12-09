@@ -83,7 +83,7 @@ async def cb_apply_nominee(callback: CallbackQuery, state: FSMContext) -> None:
             await callback.answer("Please register first via Join Network.", show_alert=True)
             return
         college = (await session.execute(select(College).where(College.id == college_id))).scalar_one_or_none()
-        if not college or college.branch_status in {"BRANCH_CONFIRMED", "NOMINEE_UNDER_REVIEW"}:
+        if not college or college.branch_status in {"INACTIVE", "NOT_LISTED"}:
             await callback.answer("This college is not currently available for a new nominee application.", show_alert=True)
             return
 

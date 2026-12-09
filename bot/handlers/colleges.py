@@ -230,7 +230,7 @@ async def cb_view_college(callback: CallbackQuery) -> None:
         card = await get_college_public_card(session, college)
 
     buttons = []
-    if card["status_code"] in {"AVAILABLE", "RECRUITMENT_REOPENED"}:
+    if card["status_code"] in {"AVAILABLE", "RECRUITMENT_REOPENED", "NOMINEE_UNDER_REVIEW", "BRANCH_CONFIRMED"}:
         buttons.append([InlineKeyboardButton(text="Apply as Campus Leader Nominee", callback_data=f"lead:apply:{college.id}")])
     buttons.append([InlineKeyboardButton(text="Back to Search", callback_data="menu:find_college")])
     buttons.append([InlineKeyboardButton(text="Main Menu", callback_data="menu:home")])

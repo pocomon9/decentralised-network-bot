@@ -45,16 +45,39 @@
   <div class="panel">
     <div class="row" style="justify-content: space-between; align-items: center;">
       <h3 style="margin:0;">Campus Leader Applications</h3>
-      <select id="app_filter" onchange="renderApps()">
-        <option value="PENDING">Pending Only</option>
-        <option value="ALL">All Applications</option>
-      </select>
+      <div class="row" style="margin:0;">
+        <input id="app_search" placeholder="Search by name, college, email, @telegram, community..." oninput="renderApps()" style="min-width:260px;" />
+        <select id="app_sort" onchange="renderApps()">
+          <option value="DATE_DESC">Sort: Newest First</option>
+          <option value="DATE_ASC">Sort: Oldest First</option>
+          <option value="NAME_ASC">Sort: Applicant Name (A-Z)</option>
+          <option value="COLLEGE_ASC">Sort: College (A-Z)</option>
+          <option value="STATUS_ASC">Sort: Status (A-Z)</option>
+          <option value="REFS_DESC">Sort: Most Referrals</option>
+        </select>
+        <select id="app_filter" onchange="renderApps()">
+          <option value="PENDING">Pending Only</option>
+          <option value="ALL">All Applications</option>
+        </select>
+      </div>
     </div>
     <table id="apps_tbl"></table>
   </div>
 
   <div class="panel">
-    <h3>Registered Members (View / Edit Role / Add / Remove)</h3>
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <h3 style="margin:0;">Registered Members (View / Edit Role / Add / Remove)</h3>
+      <div class="row" style="margin:0;">
+        <input id="user_search" placeholder="Search members by name, ID, college, email, @telegram, role..." oninput="renderUsers()" style="min-width:260px;" />
+        <select id="user_sort" onchange="renderUsers()">
+          <option value="DATE_DESC">Sort: Newest First</option>
+          <option value="NAME_ASC">Sort: Name (A-Z)</option>
+          <option value="COLLEGE_ASC">Sort: College (A-Z)</option>
+          <option value="ROLE_ASC">Sort: Role (A-Z)</option>
+          <option value="REFS_DESC">Sort: Most Referrals</option>
+        </select>
+      </div>
+    </div>
     <div class="row">
       <input id="m_tgid" placeholder="Telegram User ID" />
       <input id="m_user" placeholder="@username (optional)" />
@@ -148,12 +171,33 @@
 
     let cachedColleges = [];
     let cachedApps = [];
+    let cachedUsers = [];
 
     function renderApps() {
       const mode = document.getElementById('app_filter').value;
-      const rows = mode === 'PENDING'
+      const q = (document.getElementById('app_search')?.value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('app_sort')?.value || 'DATE_DESC';
+
+      let rows = mode === 'PENDING'
         ? cachedApps.filter(a => a.status === 'PENDING_REVIEW' || a.status === 'SUBMITTED')
-        : cachedApps;
+        : cachedApps.slice();
+
+      if (q) {
+        rows = rows.filter(a =>
+          [a.applicant_name, a.member_id, a.applicant_email, a.applicant_telegram, a.college_name, a.college_location, a.community_name, a.motivation, a.status]
+            .some(v => (v || '').toLowerCase().includes(q))
+        );
+      }
+
+      rows.sort((a, b) => {
+        if (sortBy === 'DATE_ASC') return (a.created_at || '').localeCompare(b.created_at || '');
+        if (sortBy === 'NAME_ASC') return (a.applicant_name || '').localeCompare(b.applicant_name || '');
+        if (sortBy === 'COLLEGE_ASC') return (a.college_name || '').localeCompare(b.college_name || '');
+        if (sortBy === 'STATUS_ASC') return (a.status || '').localeCompare(b.status || '');
+        if (sortBy === 'REFS_DESC') return (b.ref_colleges || 0) - (a.ref_colleges || 0) || (b.ref_total || 0) - (a.ref_total || 0);
+        return (b.created_at || '').localeCompare(a.created_at || '');
+      });
+
       document.getElementById('apps_tbl').innerHTML =
         '<tr><th>Date</th><th>Applicant</th><th>Email &amp; Telegram</th><th>College</th><th>Community</th><th>Referrals</th><th>Motivation</th><th>Status</th><th>Actions</th></tr>' +
         (rows.length === 0 ? '<tr><td colspan="9">No matching applications.</td></tr>' : rows.map(a => `<tr>
@@ -269,21 +313,26 @@
         </tr>`).join('');
     }
 
-    async function loadData() {
-      const res = await fetch('/api/overview');
-      const d = await res.json();
-      cachedColleges = d.colleges || [];
-      cachedApps = d.applications || [];
-
-      document.getElementById('stats').innerHTML = Object.entries(d.stats).map(([k, v]) =>
-        `<div class="stat"><div class="val">${v}</div><div class="lbl">${k.toUpperCase()}</div></div>`
-      ).join('');
-
-      renderApps();
-
+    function renderUsers() {
+      const q = (document.getElementById('user_search')?.value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('user_sort')?.value || 'DATE_DESC';
+      let rows = cachedUsers.slice();
+      if (q) {
+        rows = rows.filter(u =>
+          [u.member_id, u.full_name, u.email, u.telegram_username, String(u.telegram_user_id || ''), u.college, u.location, u.role, u.referral_code]
+            .some(v => (v || '').toLowerCase().includes(q))
+        );
+      }
+      rows.sort((a, b) => {
+        if (sortBy === 'NAME_ASC') return (a.full_name || '').localeCompare(b.full_name || '');
+        if (sortBy === 'COLLEGE_ASC') return (a.college || '').localeCompare(b.college || '');
+        if (sortBy === 'ROLE_ASC') return (a.role || '').localeCompare(b.role || '');
+        if (sortBy === 'REFS_DESC') return (b.ref_colleges || 0) - (a.ref_colleges || 0) || (b.ref_total || 0) - (a.ref_total || 0);
+        return (b.created_at || '').localeCompare(a.created_at || '');
+      });
       document.getElementById('users_tbl').innerHTML =
         '<tr><th>Member ID</th><th>Name &amp; Joined</th><th>Email &amp; Telegram</th><th>College &amp; Location</th><th>Course / Dept / Skills</th><th>Referrals &amp; Code</th><th>Role</th><th>Actions</th></tr>' +
-        d.users.map(u => `<tr>
+        (rows.length === 0 ? '<tr><td colspan="8">No matching members.</td></tr>' : rows.map(u => `<tr>
           <td><span class="badge">${u.member_id}</span></td>
           <td><b>${u.full_name}</b> (Age: ${u.age || '-'})<br><small>${u.created_at}</small></td>
           <td>${u.email}<br><small>${u.telegram_user_id} (${u.telegram_username})</small></td>
@@ -296,7 +345,22 @@
             </select>
           </td>
           <td><button class="danger" onclick="removeMember('${u.id}', '${u.full_name.replace(/'/g, '')}')">Remove</button></td>
-        </tr>`).join('');
+        </tr>`).join(''));
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/overview');
+      const d = await res.json();
+      cachedColleges = d.colleges || [];
+      cachedApps = d.applications || [];
+      cachedUsers = d.users || [];
+
+      document.getElementById('stats').innerHTML = Object.entries(d.stats).map(([k, v]) =>
+        `<div class="stat"><div class="val">${v}</div><div class="lbl">${k.toUpperCase()}</div></div>`
+      ).join('');
+
+      renderApps();
+      renderUsers();
 
       document.getElementById('opps_tbl').innerHTML =
         '<tr><th>Category</th><th>Title</th><th>Dates</th><th>Status</th></tr>' +

@@ -173,10 +173,13 @@ async def test_college_search_privacy_and_duplicate_branch_prevention(db_session
     assert "ABC Tech Community" in rendered
     assert "Secret Leader Name" not in rendered
 
-    # Duplicate branch prevention
+    # Multiple students from the same college can apply for manual admin review,
+    # while the same student cannot submit duplicate active applications
     other = await _reg(db_session, 4002, "Other Student", c1)
-    with pytest.raises(ValueError, match="confirmed branch"):
-        await submit_nominee_application(db_session, user=other, college=c1, motivation="Duplicate")
+    second_app = await submit_nominee_application(db_session, user=other, college=c1, motivation="Second applicant")
+    assert second_app.status == "PENDING_REVIEW"
+    with pytest.raises(ValueError, match="already have an active application"):
+        await submit_nominee_application(db_session, user=other, college=c1, motivation="Duplicate from same user")
 
     # Team permission check: unauthorized user cannot add team member
     with pytest.raises(PermissionError):

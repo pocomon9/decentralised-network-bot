@@ -26,12 +26,7 @@ async def submit_nominee_application(
     college: College,
     motivation: str,
 ) -> Application:
-    """Submit a Campus Leader Nominee application, preventing duplicates on confirmed/under-review colleges."""
-    if college.branch_status == "BRANCH_CONFIRMED":
-        raise ValueError("This college already has a confirmed branch. Duplicate applications are not allowed.")
-    if college.branch_status == "NOMINEE_UNDER_REVIEW":
-        raise ValueError("An application for this college is already under review.")
-
+    """Submit a Campus Leader Nominee application (multiple applicants per college allowed for manual review)."""
     existing = (
         await session.execute(
             select(Application).where(
@@ -51,7 +46,8 @@ async def submit_nominee_application(
         motivation=motivation.strip(),
     )
     session.add(app)
-    college.branch_status = "NOMINEE_UNDER_REVIEW"
+    if college.branch_status != "BRANCH_CONFIRMED":
+        college.branch_status = "NOMINEE_UNDER_REVIEW"
     await session.commit()
     await session.refresh(app)
 
@@ -125,17 +121,6 @@ async def approve_branch_and_community(
         raise ValueError("Application not found.")
 
     college = (await session.execute(select(College).where(College.id == app.college_id))).scalar_one()
-    existing_branch = (
-        await session.execute(
-            select(Branch).where(
-                Branch.college_id == college.id,
-                Branch.is_active.is_(True),
-                Branch.status == "CONFIRMED",
-            )
-        )
-    ).scalar_one_or_none()
-    if existing_branch:
-        raise ValueError("This college already has an active confirmed branch.")
 
     if not app.community_id:
         raise ValueError("Community details must be submitted before branch confirmation.")
