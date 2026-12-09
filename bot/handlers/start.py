@@ -11,9 +11,9 @@ router = Router(name="start_router")
 
 WELCOME_TEXT = (
     "🌐 <b>Welcome to Decentralised Network!</b>\n\n"
-    "A connected network of independent student communities.\n"
+    "Build the <b>biggest connection with the biggest decentralised network</b> of independent student communities.\n"
     "Connect beyond your campus, build your own student community, collaborate with students "
-    "from different colleges and explore opportunities in technology, innovation, startups and leadership.\n\n"
+    "from different colleges, and unlock <b>earning opportunities</b>, hackathons, bounties, startups, and leadership roles.\n\n"
     "<i>Independent Communities. Shared Opportunities.</i>\n"
     "<i>Your campus. Your community. One connected network.</i>"
 )
