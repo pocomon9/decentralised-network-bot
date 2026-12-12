@@ -26,7 +26,8 @@ DB_PATH = ROOT_DIR / "decentralised_network.db"
 DB_BRANCH = "db-state"
 BACKUP_INTERVAL_SECONDS = int(os.environ.get("DB_BACKUP_INTERVAL_SECONDS", "900"))
 MAX_RUNTIME_SECONDS = int(os.environ.get("MAX_RUNTIME_SECONDS", "18900"))
-STARTUP_DELAY_SECONDS = int(os.environ.get("STARTUP_DELAY_SECONDS", "6"))
+STARTUP_DELAY_SECONDS = int(os.environ.get("STARTUP_DELAY_SECONDS", "4"))
+HANDOVER_OVERLAP_SECONDS = int(os.environ.get("HANDOVER_OVERLAP_SECONDS", "18"))
 
 _stop_requested = False
 
@@ -176,7 +177,8 @@ def main() -> int:
     proc = subprocess.Popen([sys.executable, "-m", "bot.main"], cwd=str(ROOT_DIR))
     start_ts = time.monotonic()
     last_backup_ts = start_ts
-    rotated = False
+    dispatched_next = False
+    handover_stop_ts: float | None = None
 
     try:
         while True:
@@ -190,16 +192,23 @@ def main() -> int:
                 print("[gh_runner] Stop signal received; terminating bot.main...", flush=True)
                 break
 
-            if now - start_ts >= MAX_RUNTIME_SECONDS:
-                print(f"[gh_runner] Reached rotation limit ({MAX_RUNTIME_SECONDS}s); rotating to {next_workflow}...", flush=True)
-                rotated = True
+            if not dispatched_next and (now - start_ts >= MAX_RUNTIME_SECONDS):
+                print(f"[gh_runner] Reached rotation limit ({MAX_RUNTIME_SECONDS}s); pre-warming {next_workflow}...", flush=True)
+                push_db_to_state_branch(f"Pre-handover DB backup from {profile_name} [skip ci]")
+                if next_workflow:
+                    trigger_next_profile(next_workflow)
+                dispatched_next = True
+                handover_stop_ts = time.monotonic() + HANDOVER_OVERLAP_SECONDS
+
+            if handover_stop_ts is not None and now >= handover_stop_ts:
+                print(f"[gh_runner] Handover overlap complete ({HANDOVER_OVERLAP_SECONDS}s); stopping bot.main...", flush=True)
                 break
 
             if now - last_backup_ts >= BACKUP_INTERVAL_SECONDS:
                 push_db_to_state_branch(f"Periodic DB backup from {profile_name} [skip ci]")
                 last_backup_ts = now
 
-            time.sleep(5)
+            time.sleep(2)
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -210,8 +219,6 @@ def main() -> int:
                 proc.wait(timeout=5)
         push_db_to_state_branch(f"Final DB backup from {profile_name} [skip ci]")
 
-    if rotated and next_workflow:
-        trigger_next_profile(next_workflow)
     return 0
 
 

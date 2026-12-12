@@ -3,11 +3,11 @@ name: Bot Runner - Profile 2
 on:
   workflow_dispatch:
   schedule:
-    # Staggered backup cron in case a chain run is interrupted (UTC)
-    - cron: "20 5,21 * * *"
+    # Backup safety-net cron (UTC)
+    - cron: "0 6,18 * * *"
 
 concurrency:
-  group: decentralised-network-bot-live
+  group: bot-runner-profile-2
   cancel-in-progress: true
 
 jobs:
@@ -34,6 +34,6 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_DATA_REPO: ${{ secrets.DATA_REPO }}
           BOT_PROFILE: "profile-2"
-          NEXT_WORKFLOW: "bot_profile_3.yml"
+          NEXT_WORKFLOW: "bot_profile_1.yml"
           MAX_RUNTIME_SECONDS: "18900"
         run: python scripts/gh_runner.py

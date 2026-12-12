@@ -3,11 +3,11 @@ name: Bot Runner - Profile 1
 on:
   workflow_dispatch:
   schedule:
-    # Staggered backup cron in case a chain run is interrupted (UTC)
-    - cron: "0 0,16 * * *"
+    # Backup safety-net cron (UTC)
+    - cron: "0 0,12 * * *"
 
 concurrency:
-  group: decentralised-network-bot-live
+  group: bot-runner-profile-1
   cancel-in-progress: true
 
 jobs:
