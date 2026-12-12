@@ -201,7 +201,7 @@ def start_cloudflare_tunnel(profile_name: str) -> tuple[subprocess.Popen[str] | 
 
     t = threading.Thread(target=_reader, daemon=True)
     t.start()
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 35
     while time.monotonic() < deadline and not found_url and cf_proc.poll() is None:
         time.sleep(0.5)
     return cf_proc, (found_url[0] if found_url else "")

@@ -22,8 +22,9 @@ jobs:
           python-version: "3.12"
       - name: Install cloudflared & Python dependencies
         run: |
-          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared || true
-          chmod +x /usr/local/bin/cloudflared || true
+          curl -fsSL --retry 3 --retry-delay 2 https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
+          chmod +x /usr/local/bin/cloudflared
+          cloudflared --version
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Run Bot + WebApp (Profile 1 -> Profile 2, 1h)
