@@ -186,13 +186,28 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
         }
         for p, u, c in rows
     ]
+
+    comm_rows = (
+        await session.execute(
+            select(Community.name, Community.community_code, func.sum(HackathonParticipant.score).label("total_score"))
+            .join(Community, Community.id == HackathonParticipant.community_id)
+            .group_by(Community.id, Community.name, Community.community_code)
+            .order_by(func.sum(HackathonParticipant.score).desc())
+            .limit(10)
+        )
+    ).all()
+    community_leaderboard = [
+        {"name": cname, "community_code": ccode or "", "score": int(cscore or 0)}
+        for cname, ccode, cscore in comm_rows
+    ]
+
     return {
         "title": HACKATHON_TITLE,
         "winner_date": HACKATHON_1_DEADLINE,
         "hackathon_2": {
             "title": HACKATHON_2_TITLE,
             "status": HACKATHON_2_STATUS,
-            "description": "Contribute PRs to Decentralised Network's public repo or partner student repos to earn verified Contributor badges and paid bounty eligibility.",
+            "description": "Contribute PRs to Baylight / Decentralised Network's public repo or partner student repos to earn verified Contributor badges and paid bounty eligibility.",
             "repo_url": "https://github.com/pocomon9/decentralised-network-bot",
         },
         "is_community_member": is_member,
@@ -208,4 +223,5 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
             else None
         ),
         "leaderboard": leaderboard,
+        "community_leaderboard": community_leaderboard,
     }

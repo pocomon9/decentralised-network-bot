@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Decentralised Network</title>
+  <title>Baylight — Decentralised Network</title>
   <script src="https://telegram.org/js/telegram-web-app.js" async></script>
   <style>
     :root {
@@ -157,10 +159,10 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">DN</div>
+      <div class="brand-mark">BL</div>
       <div>
-        <div class="brand-title">Decentralised Network</div>
-        <div class="brand-sub">Global Student Community Platform</div>
+        <div class="brand-title">Baylight</div>
+        <div class="brand-sub">Decentralised Network • Independent Communities</div>
       </div>
     </div>
     <span id="member_badge" class="pill">Loading</span>
@@ -199,7 +201,8 @@
 
   <script>
     const QS_TG = new URLSearchParams(window.location.search).get('tg_id') || '';
-    const HASH_INIT = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('initData') || '';
+    const HASH_PARAMS = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const HASH_INIT = HASH_PARAMS.get('tgWebAppData') || HASH_PARAMS.get('initData') || '';
     let API_BASE = '';
 
     function getTg() { return window.Telegram?.WebApp || null; }
@@ -297,17 +300,34 @@
       try {
         const d = await api('/api/me');
         if (!d.registered) {
-          document.getElementById('member_badge').textContent = 'Join Network';
+          document.getElementById('member_badge').textContent = 'Join Baylight';
           document.getElementById('view_network').innerHTML = `
             <div class="card">
-              <div class="card-hdr"><h3 class="card-title">Join Decentralised Network</h3><span class="pill accent">Registration</span></div>
-              <p class="muted" style="margin-top:0;">Complete your student profile to unlock Your Network, Communities, Referrals &amp; Hackathon.</p>
+              <div class="card-hdr"><h3 class="card-title">Join Baylight — Decentralised Network</h3><span class="pill accent">Open for All</span></div>
+              <p class="muted" style="margin-top:0;">Open for college students, graduates &amp; independent builders. Complete your profile to unlock Your Network, Hackathons &amp; Opportunities.</p>
               <label>Full Name</label><input id="r_name" placeholder="Your full name" />
               <label>Age</label><input id="r_age" type="number" placeholder="e.g. 20" />
-              <label>Search &amp; Select College</label><input id="r_col_q" placeholder="Type 2+ chars to search college..." oninput="searchRegCollege()" />
-              <select id="r_col_id"><option value="">Search college above first...</option></select>
-              <label>Course</label><input id="r_course" placeholder="e.g. B.Tech CSE" />
-              <label>Academic Year</label><input id="r_year" placeholder="e.g. 2nd Year" />
+              <label>Are you currently in college?</label>
+              <select id="r_in_col" onchange="toggleCollegeFields()">
+                <option value="yes">Yes, I am in College</option>
+                <option value="no">No, Graduated / Working / Other</option>
+              </select>
+              <div id="reg_col_box">
+                <label>Search &amp; Select College</label><input id="r_col_q" placeholder="Type 2+ chars to search college..." oninput="searchRegCollege()" />
+                <select id="r_col_id"><option value="">Search college above first...</option></select>
+                <label>Academic Year</label><input id="r_year" placeholder="e.g. 2nd Year" />
+              </div>
+              <div id="reg_noncol_box" style="display:none;">
+                <label>City</label><input id="r_city" placeholder="e.g. Mumbai" />
+                <label>Country</label><input id="r_country" value="India" placeholder="e.g. India" />
+                <label>Graduation Completion Year (or 0 if N/A)</label><input id="r_grad_yr" type="number" placeholder="e.g. 2024" />
+              </div>
+              <label>Course / Program</label>
+              <select id="r_course_sel" onchange="toggleCustomCourse()">
+                <option>B.Tech / B.E.</option><option>BCA / MCA</option><option>B.Sc / M.Sc</option>
+                <option>BBA / MBA</option><option>B.Com / B.A.</option><option value="OTHER">Other (Write Course Name)</option>
+              </select>
+              <input id="r_course_custom" style="display:none;" placeholder="Write your course / field name..." />
               <label>Preferred Department</label>
               <select id="r_dept"><option>Campus Management</option><option>Technical</option><option>Media</option><option>Operations</option><option>Outreach</option></select>
               <label>Skills (comma separated)</label><input id="r_skills" placeholder="Python, Design, Leadership" />
@@ -426,7 +446,8 @@
             ${(p.can_roles || p.is_leader) && !m.is_leader ? `
               <div class="row" style="margin-top:8px;">
                 <select id="role_${m.membership_id}" style="margin:0;">${d.roles_catalog.filter(r=>r!=='Community Leader').map(r=>`<option ${m.role_name===r?'selected':''}>${r}</option>`).join('')}</select>
-                <button class="sec sm" onclick="setRole('${m.membership_id}')">Assign Role</button>
+                <button class="sec sm" onclick="setRole('${m.membership_id}')">Assign</button>
+                <button class="danger sm" onclick="dismissMember('${m.membership_id}')">Remove</button>
               </div>` : ''}
           </div>`;
         }).join('') + `</div>`;
@@ -483,9 +504,14 @@
                 • <b>Top Community Bonus:</b> Winning community receives Official Partner Spotlight &amp; Sponsored Campus Event Support.
               </div>
             </details>
+            ${(h.community_leaderboard && h.community_leaderboard.length) ? `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                <div class="muted" style="font-weight:700;color:var(--text);margin-bottom:6px;">🏆 Top Communities (Highest Hackathon Referrals Wins!)</div>
+                ${h.community_leaderboard.slice(0, 6).map((c, idx) => `<div class="list-item"><div><b>#${idx + 1} ${c.name}</b> <span class="muted">(${c.community_code})</span></div><span class="pill accent">${c.score} refs</span></div>`).join('')}
+              </div>` : ''}
             ${(h.leaderboard && h.leaderboard.length) ? `
               <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-                <div class="muted" style="font-weight:700;color:var(--text);margin-bottom:6px;">Leaderboard (Top Participants)</div>
+                <div class="muted" style="font-weight:700;color:var(--text);margin-bottom:6px;">Top Participants</div>
                 ${h.leaderboard.slice(0, 8).map((p, idx) => `<div class="list-item"><div><b>#${idx + 1} ${p.name}</b> <span class="muted">(${p.community_name})</span></div><span class="pill accent">${p.score} pts</span></div>`).join('')}
               </div>` : ''}
           </div>
@@ -505,8 +531,8 @@
     function renderAbout() {
       document.getElementById('view_about').innerHTML = `
         <div class="card">
-          <div class="card-hdr"><h3 class="card-title">About Decentralised Network</h3><span class="pill accent">Vision</span></div>
-          <p class="muted" style="margin:0;"><b>Independent Communities. Shared Opportunities.</b><br><br>Decentralised Network unites ambitious college students across cities and countries into autonomous, student-led campus communities. Every campus chapter governs its own team, updates, and events — while tapping into one global ecosystem of builders, founders, and mentors.</p>
+          <div class="card-hdr"><h3 class="card-title">About Baylight — Decentralised Network</h3><span class="pill accent">Vision</span></div>
+          <p class="muted" style="margin:0;"><b>Independent Communities. Shared Opportunities.</b><br><br><b>Baylight</b> is the Decentralised Network uniting ambitious students, graduates, and builders across campuses and cities into autonomous, self-governed communities — all connected to one global ecosystem of opportunities.</p>
         </div>
         <div class="card">
           <div class="card-hdr"><h3 class="card-title">Earning &amp; Career Opportunities</h3><span class="pill accent">Growth</span></div>
@@ -575,14 +601,30 @@
         } catch {}
       }, 250);
     }
+    function toggleCollegeFields() {
+      const inCol = document.getElementById('r_in_col').value === 'yes';
+      document.getElementById('reg_col_box').style.display = inCol ? 'block' : 'none';
+      document.getElementById('reg_noncol_box').style.display = inCol ? 'none' : 'block';
+    }
+    function toggleCustomCourse() {
+      const isOther = document.getElementById('r_course_sel').value === 'OTHER';
+      document.getElementById('r_course_custom').style.display = isOther ? 'block' : 'none';
+    }
     async function submitRegistration() {
       try {
+        const inCol = document.getElementById('r_in_col').value === 'yes';
+        const cSel = document.getElementById('r_course_sel').value;
+        const courseVal = cSel === 'OTHER' ? document.getElementById('r_course_custom').value : cSel;
         const r = await api('/api/register', 'POST', {
           full_name: document.getElementById('r_name').value,
           age: document.getElementById('r_age').value,
-          college_id: document.getElementById('r_col_id').value,
-          course: document.getElementById('r_course').value,
-          academic_year: document.getElementById('r_year').value,
+          in_college: inCol,
+          college_id: inCol ? document.getElementById('r_col_id').value : '',
+          academic_year: inCol ? document.getElementById('r_year').value : '',
+          city: !inCol ? document.getElementById('r_city').value : '',
+          country: !inCol ? document.getElementById('r_country').value : '',
+          graduation_year: !inCol ? document.getElementById('r_grad_yr').value : '',
+          course: courseVal,
           department: document.getElementById('r_dept').value,
           skills: document.getElementById('r_skills').value,
           email: document.getElementById('r_email').value,
@@ -590,6 +632,9 @@
         });
         haptic('medium'); toast(r.message); load();
       } catch (e) { toast(e.message, true); }
+    }
+    async function dismissMember(memId) {
+      try { const r = await api('/api/network/dismiss', 'POST', { membership_id: memId }); haptic('medium'); toast(r.message); load(); } catch (e) { toast(e.message, true); }
     }
     async function saveProfileEdit() {
       try { const r = await api('/api/profile/update', 'POST', { course: document.getElementById('ep_course').value, department: document.getElementById('ep_dept').value }); toast(r.message); load(); } catch (e) { toast(e.message, true); }

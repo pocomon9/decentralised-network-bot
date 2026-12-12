@@ -12,7 +12,8 @@ def test_settings_parses_super_admin_ids():
 
 
 def test_welcome_text_contains_required_branding():
-    assert "Welcome to Decentralised Network!" in WELCOME_TEXT
+    assert "Baylight" in WELCOME_TEXT
+    assert "Decentralised Network" in WELCOME_TEXT
     assert "Independent Communities. Shared Opportunities." in WELCOME_TEXT
     assert "Your campus. Your community. One connected network." in WELCOME_TEXT
 

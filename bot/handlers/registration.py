@@ -155,7 +155,24 @@ async def msg_age(message: Message, state: FSMContext) -> None:
         await message.answer("Please enter a valid age between 14 and 80.", reply_markup=cancel_kb())
         return
     await state.update_data(age=int(txt))
+    await state.set_state(RegistrationStates.in_college)
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="Yes, I am in College", callback_data="reg:in_college:yes")],
+            [InlineKeyboardButton(text="No, Graduated / Working / Other", callback_data="reg:in_college:no")],
+            [InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")],
+        ]
+    )
+    await message.answer(
+        "Step 3/9: <b>Are you currently in college?</b>",
+        reply_markup=kb,
+        parse_mode="HTML",
+    )
 
+
+@router.callback_query(RegistrationStates.in_college, F.data == "reg:in_college:yes")
+async def cb_in_college_yes(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.update_data(in_college=True)
     async with get_db_session() as session:
         countries = await list_countries(session)
     await state.update_data(reg_countries=countries)
@@ -169,11 +186,54 @@ async def msg_age(message: Message, state: FSMContext) -> None:
         rows.append([InlineKeyboardButton(text="Next", callback_data="regcp:1")])
     rows.append([InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")])
 
+    if callback.message:
+        await callback.message.edit_text(
+            "Step 3/9: Select your <b>Country</b>:",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+            parse_mode="HTML",
+        )
+    await callback.answer()
+
+
+@router.callback_query(RegistrationStates.in_college, F.data == "reg:in_college:no")
+async def cb_in_college_no(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.update_data(in_college=False, college_id=None, college_name_raw="Independent / Alumni")
+    await state.set_state(RegistrationStates.non_college_city)
+    if callback.message:
+        await callback.message.edit_text(
+            "Enter your <b>City &amp; Country</b> (e.g. <code>Mumbai, India</code>):",
+            reply_markup=cancel_kb(),
+            parse_mode="HTML",
+        )
+    await callback.answer()
+
+
+@router.message(RegistrationStates.non_college_city)
+async def msg_non_college_city(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip()
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    city = parts[0] if parts else "Global"
+    country = parts[-1] if len(parts) > 1 else "India"
+    await state.update_data(city=city, state=city, country=country)
+    await state.set_state(RegistrationStates.graduation_year)
     await message.answer(
-        "Step 3/9: Select your <b>Country</b>:",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+        "Enter your <b>Graduation Completion Year</b> (e.g. <code>2024</code>, or type <code>0</code> if not applicable):",
+        reply_markup=cancel_kb(),
         parse_mode="HTML",
     )
+
+
+@router.message(RegistrationStates.graduation_year)
+async def msg_non_college_grad_year(message: Message, state: FSMContext) -> None:
+    txt = (message.text or "").strip()
+    grad_year = int(txt) if txt.isdigit() and 1970 <= int(txt) <= 2035 else None
+    await state.update_data(graduation_year=grad_year, admission_year=None, academic_year=f"Graduated {grad_year}" if grad_year else "Independent")
+    await state.set_state(RegistrationStates.course)
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text=c, callback_data=f"regcrs:{c}")] for c in COURSES]
+        + [[InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")]]
+    )
+    await message.answer("Step 4/9: Select your <b>Course / Field</b> (or choose Other to type your own):", reply_markup=kb, parse_mode="HTML")
 
 
 @router.callback_query(
@@ -371,19 +431,52 @@ async def _prompt_course_picker(callback: CallbackQuery, state: FSMContext) -> N
 @router.callback_query(RegistrationStates.course, F.data.startswith("regcrs:"))
 async def cb_reg_course(callback: CallbackQuery, state: FSMContext) -> None:
     course = callback.data.split(":", 1)[1]
+    if course.lower().startswith("other"):
+        await state.set_state(RegistrationStates.custom_course)
+        if callback.message:
+            await callback.message.edit_text(
+                "Type your <b>Course / Program Name</b>:",
+                reply_markup=cancel_kb(),
+                parse_mode="HTML",
+            )
+        await callback.answer()
+        return
+
+    await _after_course_selected(callback.message, state, course, edit=True)
+    await callback.answer()
+
+
+@router.message(RegistrationStates.custom_course)
+async def msg_reg_custom_course(message: Message, state: FSMContext) -> None:
+    course = (message.text or "").strip()
+    if len(course) < 2:
+        await message.answer("Please enter a valid course name.", reply_markup=cancel_kb())
+        return
+    await _after_course_selected(message, state, course, edit=False)
+
+
+async def _after_course_selected(msg: Message | None, state: FSMContext, course: str, *, edit: bool) -> None:
     await state.update_data(course=course)
+    data = await state.get_data()
+    if data.get("in_college") is False:
+        await state.set_state(RegistrationStates.department)
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text=d, callback_data=f"regdept:{d}")] for d in DEPARTMENTS]
+            + [[InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")]]
+        )
+        if msg:
+            fn = msg.edit_text if edit else msg.answer
+            await fn("Step 6/9: Choose your <b>Preferred Department</b>:", reply_markup=kb, parse_mode="HTML")
+        return
+
     await state.set_state(RegistrationStates.academic_year)
     kb = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text=y, callback_data=f"regyr:{y}")] for y in ACADEMIC_YEARS]
         + [[InlineKeyboardButton(text="Cancel", callback_data="reg:cancel")]]
     )
-    if callback.message:
-        await callback.message.edit_text(
-            "Step 5/9: Select your <b>Academic Year</b>:",
-            reply_markup=kb,
-            parse_mode="HTML",
-        )
-    await callback.answer()
+    if msg:
+        fn = msg.edit_text if edit else msg.answer
+        await fn("Step 5/9: Select your <b>Academic Year</b>:", reply_markup=kb, parse_mode="HTML")
 
 
 @router.callback_query(RegistrationStates.academic_year, F.data.startswith("regyr:"))

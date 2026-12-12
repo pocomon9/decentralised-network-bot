@@ -336,28 +336,30 @@ async def handle_register(request: web.Request) -> web.Response:
         existing = await get_user_by_telegram_id(session, tg_id)
         if existing:
             return web.json_response({"ok": True, "member_id": existing.member_id})
+        in_college = bool(body.get("in_college", True))
         college = None
-        if body.get("college_id"):
+        if in_college and body.get("college_id"):
             college = (await session.execute(select(College).where(College.id == body["college_id"]))).scalar_one_or_none()
-        if not college:
-            return web.json_response({"ok": False, "error": "Please select a valid college from search."}, status=400)
+        if in_college and not college:
+            return web.json_response({"ok": False, "error": "Please select a valid college from search (or choose Not in College)."}, status=400)
         try:
             skills = [s.strip() for s in str(body.get("skills", "General")).split(",") if s.strip()]
+            grad_yr = int(body["graduation_year"]) if str(body.get("graduation_year", "")).isdigit() else None
             user = await register_student(
                 session,
                 telegram_user_id=tg_id,
                 telegram_username=body.get("telegram_username") or None,
                 full_name=str(body.get("full_name", "")).strip(),
                 age=int(body["age"]) if str(body.get("age", "")).isdigit() else None,
-                college_id=college.id,
-                college_name_raw=college.official_name,
-                city=college.city,
-                state=college.state,
-                country=college.country,
-                course=str(body.get("course", "")).strip() or "Undergraduate",
+                college_id=college.id if college else None,
+                college_name_raw=college.official_name if college else "Independent / Alumni",
+                city=college.city if college else (str(body.get("city", "")).strip() or "Global"),
+                state=college.state if college else (str(body.get("city", "")).strip() or "Global"),
+                country=college.country if college else (str(body.get("country", "")).strip() or "India"),
+                course=str(body.get("course", "")).strip() or "Independent",
                 admission_year=None,
-                graduation_year=None,
-                academic_year=str(body.get("academic_year", "")).strip() or "1st Year",
+                graduation_year=grad_yr,
+                academic_year=str(body.get("academic_year", "")).strip() or (f"Graduated {grad_yr}" if grad_yr else "Independent"),
                 preferred_department=str(body.get("department", "")).strip() or "Campus Management",
                 skills=skills or ["Leadership"],
                 email=str(body.get("email", "")).strip() or None,
@@ -495,6 +497,21 @@ async def handle_hackathon_enter(request: web.Request) -> web.Response:
             return web.json_response({"ok": False, "error": str(exc)}, status=400)
 
 
+async def handle_network_dismiss(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    mem_id = body.get("membership_id", "")
+    async with get_db_session() as session:
+        actor = await get_user_by_telegram_id(session, tg_id)
+        active = await get_user_active_membership(session, actor.id) if actor else None
+        if not active or not is_community_leader_or_permitted(active[0], active[1], actor.id, "manage_roles"):
+            return web.json_response({"ok": False, "error": "Only the Community Leader or authorized officer can remove members."}, status=403)
+        await remove_or_leave_community(session, membership_id=mem_id, status="DISMISSED")
+        return web.json_response({"ok": True, "message": "Member removed from community."})
+
+
 def create_webapp() -> web.Application:
     app = web.Application(middlewares=[cors_middleware])
     app.router.add_get("/", handle_app_page)
@@ -513,6 +530,7 @@ def create_webapp() -> web.Application:
     app.router.add_post("/api/network/update", handle_network_update)
     app.router.add_post("/api/network/request", handle_network_request)
     app.router.add_post("/api/network/role", handle_network_role)
+    app.router.add_post("/api/network/dismiss", handle_network_dismiss)
     app.router.add_post("/api/network/leave", handle_network_leave)
     app.router.add_get("/api/colleges", handle_colleges)
     return app
