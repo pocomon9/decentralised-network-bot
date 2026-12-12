@@ -172,7 +172,7 @@
       <div class="shimmer" style="height:150px;"></div>
     </div>
     <div id="view_opps" style="display:none;"></div>
-    <div id="view_colleges" style="display:none;"></div>
+    <div id="view_about" style="display:none;"></div>
     <div id="view_profile" style="display:none;"></div>
   </main>
 
@@ -185,9 +185,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
       <span>Opportunities</span>
     </div>
-    <div class="nav-btn" onclick="switchTab('colleges', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
-      <span>Colleges</span>
+    <div class="nav-btn" onclick="switchTab('about', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>About</span>
     </div>
     <div class="nav-btn" onclick="switchTab('profile', this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
@@ -198,15 +198,35 @@
   <div id="toast"></div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-
-    const INIT_DATA = tg?.initData || new URLSearchParams(window.location.hash.replace(/^#/, '')).get('initData') || '';
     const QS_TG = new URLSearchParams(window.location.search).get('tg_id') || '';
+    const HASH_INIT = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('initData') || '';
     let API_BASE = '';
 
+    function getTg() { return window.Telegram?.WebApp || null; }
+    function getInitData() { return getTg()?.initData || HASH_INIT || ''; }
+
+    async function waitForTelegramInit() {
+      if (QS_TG || getInitData()) {
+        try { getTg()?.ready(); getTg()?.expand(); } catch {}
+        return;
+      }
+      for (let i = 0; i < 15; i++) {
+        if (getTg()) {
+          try { getTg().ready(); getTg().expand(); } catch {}
+          if (getInitData()) return;
+        }
+        await new Promise(r => setTimeout(r, 100));
+      }
+    }
+
     function haptic(type='light') {
-      try { tg?.HapticFeedback?.impactOccurred(type); } catch {}
+      try { getTg()?.HapticFeedback?.impactOccurred(type); } catch {}
+    }
+
+    function openExternal(url) {
+      const tg = getTg();
+      if (tg?.openLink) tg.openLink(url);
+      else window.open(url, '_blank');
     }
 
     function toast(msg, err=false) {
@@ -227,7 +247,7 @@
       haptic('light');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (el) el.classList.add('active');
-      ['network', 'opps', 'colleges', 'profile'].forEach(t => {
+      ['network', 'opps', 'about', 'profile'].forEach(t => {
         document.getElementById('view_' + t).style.display = (t === name) ? 'block' : 'none';
       });
     }
@@ -263,7 +283,7 @@
       const url = base + path + (QS_TG ? `${sep}tg_id=${encodeURIComponent(QS_TG)}` : '');
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': INIT_DATA },
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': getInitData() },
         body: body ? JSON.stringify(body) : null,
       });
       const data = await res.json().catch(() => ({}));
@@ -272,6 +292,8 @@
     }
 
     async function load() {
+      await waitForTelegramInit();
+      renderAbout();
       try {
         const d = await api('/api/me');
         if (!d.registered) {
@@ -279,7 +301,7 @@
           document.getElementById('view_network').innerHTML = `
             <div class="card">
               <div class="card-hdr"><h3 class="card-title">Join Decentralised Network</h3><span class="pill accent">Registration</span></div>
-              <p class="muted" style="margin-top:0;">Complete your student profile to unlock Your Network, Communities, Referrals &amp; Opportunities.</p>
+              <p class="muted" style="margin-top:0;">Complete your student profile to unlock Your Network, Communities, Referrals &amp; Hackathon.</p>
               <label>Full Name</label><input id="r_name" placeholder="Your full name" />
               <label>Age</label><input id="r_age" type="number" placeholder="e.g. 20" />
               <label>Search &amp; Select College</label><input id="r_col_q" placeholder="Type 2+ chars to search college..." oninput="searchRegCollege()" />
@@ -293,14 +315,12 @@
               <label>Referral Code (Optional)</label><input id="r_ref" placeholder="DN..." />
               <button class="primary" onclick="submitRegistration()">Complete Registration</button>
             </div>`;
-          renderCollegesUI();
           return;
         }
         document.getElementById('member_badge').textContent = d.user.member_id;
         document.getElementById('member_badge').classList.add('accent');
         renderNetwork(d);
-        renderOpps(d.opportunities || []);
-        renderCollegesUI();
+        renderOpps(d.opportunities || [], d.hackathon || null);
         renderProfile(d.user);
       } catch (e) {
         document.getElementById('member_badge').textContent = 'Offline';
@@ -413,34 +433,72 @@
       el.innerHTML = html;
     }
 
-    function renderOpps(opps) {
-      document.getElementById('view_opps').innerHTML = opps.length
+    function renderOpps(opps, h) {
+      let hackHtml = '';
+      if (h) {
+        const my = h.my_participation;
+        const lockNote = !h.is_community_member
+          ? `<div class="pill warn" style="margin-bottom:8px;">Community Members Only — Join or create a community in Your Network first</div>`
+          : '';
+        hackHtml = `
+          <div class="card" style="border-color:var(--accent-border);">
+            <div class="card-hdr"><h3 class="card-title">🎄 ${h.title}</h3><span class="pill accent">Live Hackathon</span></div>
+            ${lockNote}
+            <p class="muted" style="margin:0 0 10px;">Build a Christmas / New Year Giftcard website (GitHub Pages or anywhere), share it as a festive giftcard, and convince visitors to open <b>@DecentralisedCommunity_Bot</b> (<code>/hakathon</code>) and enter your <b>Unique Hackathon ID</b>.</p>
+            ${h.is_community_member ? `
+              <div style="margin-bottom:12px;">
+                <label>Enter Someone's Unique Hackathon ID</label>
+                <div class="row">
+                  <input id="hack_entry_code" placeholder="e.g. DN-HACK-1042" style="margin:0;" />
+                  <button class="sec sm" onclick="enterHackathonCode()">Submit ID</button>
+                </div>
+              </div>
+              <div style="padding-top:10px;border-top:1px solid var(--border);">
+                ${my
+                  ? `<div class="row" style="justify-content:space-between;margin-bottom:8px;"><span>Your Hackathon ID: <span class="code-btn" onclick="copyText('${my.hackathon_code}','Copied ${my.hackathon_code}')">${my.hackathon_code} • Copy</span></span><span class="pill accent">Score: ${my.score}</span></div>`
+                  : `<button class="primary" style="margin-bottom:8px;" onclick="participateHackathon()">Participate &amp; Get Unique Hackathon ID</button>`}
+                <label>Your Giftcard Website URL</label>
+                <div class="row">
+                  <input id="hack_site_url" value="${my?.website_url || ''}" placeholder="https://username.github.io/giftcard" style="margin:0;" />
+                  <button class="primary sm" onclick="participateHackathon()">Save URL</button>
+                </div>
+              </div>
+            ` : ''}
+            <details style="margin-top:12px;">
+              <summary class="muted" style="cursor:pointer;font-weight:700;color:var(--accent);">🏆 View Hackathon Rewards &amp; Perks</summary>
+              <div class="muted" style="margin-top:8px;">
+                • <b>Grand Champion:</b> Cash/Bounty Prize Pool, Official Winner Certificate, Verified <b>Hackathon Champion</b> Badge &amp; Fast-Track to Regional Leadership.<br>
+                • <b>Top 10 Builders:</b> Priority access to paid tech roles, sponsorships, bounties &amp; Web3/AI mentorship.<br>
+                • <b>Top Community Bonus:</b> Winning community receives Official Partner Spotlight &amp; Sponsored Campus Event Support.
+              </div>
+            </details>
+            ${(h.leaderboard && h.leaderboard.length) ? `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                <div class="muted" style="font-weight:700;color:var(--text);margin-bottom:6px;">Leaderboard (Top Participants)</div>
+                ${h.leaderboard.slice(0, 8).map((p, idx) => `<div class="list-item"><div><b>#${idx + 1} ${p.name}</b> <span class="muted">(${p.community_name})</span></div><span class="pill accent">${p.score} pts</span></div>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }
+      const oppsHtml = opps.length
         ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill accent">${o.status}</span></div><div class="muted" style="font-weight:600;color:var(--accent);">${o.category}</div><p class="muted" style="margin:6px 0 10px;">${o.description}</p>${o.registration_info ? `<div class="muted" style="margin-bottom:10px;color:var(--text);">${o.registration_info}</div>` : ''}<button class="primary sm" onclick="registerOpp('${o.id}')">Register Interest</button></div>`).join('')
-        : '<div class="card"><p class="muted" style="margin:0;">No active opportunities at the moment.</p></div>';
+        : '<div class="card"><p class="muted" style="margin:0;">More hackathons, bounties &amp; opportunities coming soon.</p></div>';
+      document.getElementById('view_opps').innerHTML = hackHtml + oppsHtml;
     }
 
-    function renderCollegesUI() {
-      document.getElementById('view_colleges').innerHTML = `
+    function renderAbout() {
+      document.getElementById('view_about').innerHTML = `
         <div class="card">
-          <div class="card-hdr"><h3 class="card-title">Global College Directory</h3><span class="pill">5,400+</span></div>
-          <input id="col_q" placeholder="Search institution name, city, or alias..." oninput="searchCollegesLive()" />
-          <div id="col_results" class="muted">Enter at least 2 characters to search.</div>
+          <div class="card-hdr"><h3 class="card-title">About Decentralised Network</h3><span class="pill accent">Vision</span></div>
+          <p class="muted" style="margin:0;"><b>Independent Communities. Shared Opportunities.</b><br><br>Decentralised Network unites ambitious college students across cities and countries into autonomous, student-led campus communities. Every campus chapter governs its own team, updates, and events — while tapping into one global ecosystem of builders, founders, and mentors.</p>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">Earning &amp; Career Opportunities</h3><span class="pill accent">Growth</span></div>
+          <p class="muted" style="margin:0;">• <b>Bounties &amp; Paid Tech Roles:</b> Access real engineering, design, media, and Web3/AI freelance bounties &amp; internships.<br>• <b>Hackathons &amp; Prize Pools:</b> Compete in global student hackathons with cash prizes, verified badges, and partner spotlights.<br>• <b>Sponsorships &amp; Grants:</b> Active 30+ member communities qualify for sponsored campus events, workshops, and startup incubation.</p>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">Network Standards &amp; Governance</h3><span class="pill">Rules</span></div>
+          <p class="muted" style="margin:0;">• <b>One User, One Community:</b> Focused commitment to one chapter at a time.<br>• <b>Open Creation:</b> Anyone can start a community — multiple communities per campus are welcome.<br>• <b>15-Day / 30-Member Standard:</b> Communities that are 15+ days old with fewer than 30 active members are dismissed so members combine into stronger chapters.</p>
         </div>`;
-    }
-
-    let colTimer = null;
-    function searchCollegesLive() {
-      clearTimeout(colTimer);
-      const q = document.getElementById('col_q').value.trim();
-      if (q.length < 2) { document.getElementById('col_results').innerHTML = 'Enter at least 2 characters to search.'; return; }
-      colTimer = setTimeout(async () => {
-        try {
-          const r = await api('/api/colleges?q=' + encodeURIComponent(q));
-          document.getElementById('col_results').innerHTML = r.colleges.length
-            ? r.colleges.map(c => `<div class="list-item" style="display:block;"><b>${c.name}</b><div class="muted">${c.city}, ${c.state}, ${c.country}</div></div>`).join('')
-            : 'No matching institutions found.';
-        } catch (e) { document.getElementById('col_results').textContent = e.message; }
-      }, 250);
     }
 
     function renderProfile(u) {
@@ -471,8 +529,8 @@
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
           <div class="muted" style="margin-bottom:10px;"><b>${u.ref_colleges} / 3</b> distinct colleges • ${u.ref_total} total referrals</div>
           <div class="row">
-            <button class="primary" onclick="window.open('${waUrl}','_blank')">WhatsApp Share</button>
-            <button class="sec" onclick="window.open('${tgUrl}','_blank')">Telegram Share</button>
+            <button class="primary" onclick='shareWhatsApp(${JSON.stringify(waUrl)}, ${JSON.stringify(waMsg)})'>Share Poster + Message on WhatsApp</button>
+            <button class="sec" onclick="openExternal('${tgUrl}')">Telegram Share</button>
           </div>
           <button class="sec" style="margin-top:8px;" onclick="downloadPoster()">Download Referral Poster + QR</button>
         </div>
@@ -529,7 +587,38 @@
       try {
         const base = await resolveBackend();
         const sep = QS_TG ? `&tg_id=${encodeURIComponent(QS_TG)}` : '';
-        window.open(`${base}/api/referral-poster?initData=${encodeURIComponent(INIT_DATA)}${sep}`, '_blank');
+        openExternal(`${base}/api/referral-poster?initData=${encodeURIComponent(getInitData())}${sep}`);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function shareWhatsApp(waUrl, waMsg) {
+      try {
+        const base = await resolveBackend();
+        const sep = QS_TG ? `&tg_id=${encodeURIComponent(QS_TG)}` : '';
+        const posterUrl = `${base}/api/referral-poster?initData=${encodeURIComponent(getInitData())}${sep}`;
+        if (navigator.share && navigator.canShare) {
+          const resp = await fetch(posterUrl);
+          const blob = await resp.blob();
+          const file = new File([blob], 'decentralised_network_poster.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Decentralised Network', text: waMsg });
+            return;
+          }
+        }
+      } catch {}
+      openExternal(waUrl);
+    }
+    async function participateHackathon() {
+      try {
+        const urlEl = document.getElementById('hack_site_url');
+        const r = await api('/api/hackathon/participate', 'POST', { website_url: urlEl ? urlEl.value : '' });
+        haptic('medium'); toast(r.message); load();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function enterHackathonCode() {
+      try {
+        const code = document.getElementById('hack_entry_code').value;
+        const r = await api('/api/hackathon/enter', 'POST', { hackathon_code: code });
+        haptic('medium'); toast(r.message); load();
       } catch (e) { toast(e.message, true); }
     }
 

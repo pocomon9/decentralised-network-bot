@@ -23,7 +23,7 @@ def test_main_menu_keyboard_has_all_required_buttons():
     expected = [
         "Join Network",
         "Your Network",
-        "Find My College",
+        "Current Hackathon",
         "My Referrals",
         "My Community",
         "Opportunities",

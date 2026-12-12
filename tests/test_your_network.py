@@ -187,3 +187,38 @@ async def test_webapp_api_me_and_cors(monkeypatch, tmp_path):
     db_conn._async_engine = None
     db_conn._session_factory = None
     get_settings.cache_clear()
+
+
+@pytest.mark.asyncio
+async def test_hackathon_community_only_and_unique_id_entries(net_session):
+    from services.hackathon import participate_in_hackathon, submit_hackathon_code_entry
+
+    c1 = await _college(net_session, "Hackathon Tech")
+    outsider = await _user(net_session, 9501, "Outsider", c1)
+    leader = await _user(net_session, 9502, "Leader", c1)
+    member = await _user(net_session, 9503, "Member", c1)
+
+    # Non-community member cannot participate or enter ID
+    with pytest.raises(ValueError, match="Community Members"):
+        await participate_in_hackathon(net_session, user=outsider)
+
+    comm = await create_community_in_network(
+        net_session, user=leader, college=c1, name="Winter Builders", description="Build", platform="Telegram", invite_link=""
+    )
+    mem, _ = await request_join_community_by_code(net_session, user=member, community_code=comm.community_code)
+    await review_join_request(net_session, actor_user=leader, membership_id=mem.id, decision="APPROVED")
+
+    part = await participate_in_hackathon(net_session, user=leader, website_url="https://leader.github.io/xmas")
+    assert part.hackathon_code.startswith("DN-HACK-")
+
+    # Cannot enter own ID
+    with pytest.raises(ValueError, match="own"):
+        await submit_hackathon_code_entry(net_session, voter_user=leader, hackathon_code=part.hackathon_code)
+
+    # Member enters leader's Hackathon ID -> score becomes 1
+    updated, _ = await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)
+    assert updated.score == 1
+
+    # Duplicate entry blocked
+    with pytest.raises(ValueError, match="already"):
+        await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)

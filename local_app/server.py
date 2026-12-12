@@ -37,6 +37,7 @@ from database.models.core import (
 from services.colleges import normalize_college_name, refresh_college_cache
 from services.communities import approve_branch_and_community
 from services.github_sync import GitHubDataSync
+from services.hackathon import get_hackathon_overview
 from services.network import (
     eliminate_community_and_dismiss_members,
     enforce_15_day_elimination_policy,
@@ -281,6 +282,7 @@ async def fetch_overview() -> dict:
         "opportunities": opps,
         "safety_reports": reports,
         "audit_logs": audit_logs,
+        "hackathon": await get_hackathon_overview(session),
     }
 
 

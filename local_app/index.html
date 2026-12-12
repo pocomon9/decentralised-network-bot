@@ -149,6 +149,11 @@
   </div>
 
   <div class="panel">
+    <h3>Current Hackathon (Participants, Giftcard URLs &amp; Scores)</h3>
+    <table id="hack_tbl"></table>
+  </div>
+
+  <div class="panel">
     <h3>Safety Concern Reports (Confidential)</h3>
     <table id="safety_tbl"></table>
   </div>
@@ -403,6 +408,17 @@
         </tr>`).join('');
 
       renderColleges();
+
+      const hRows = (d.hackathon && d.hackathon.leaderboard) || [];
+      document.getElementById('hack_tbl').innerHTML =
+        '<tr><th>Hackathon ID</th><th>Participant</th><th>Community</th><th>Giftcard Website</th><th>Score</th></tr>' +
+        (hRows.length === 0 ? '<tr><td colspan="5">No hackathon participants yet.</td></tr>' : hRows.map(p => `<tr>
+          <td><code>${p.hackathon_code}</code></td>
+          <td><b>${p.name}</b></td>
+          <td>${p.community_name}</td>
+          <td>${p.website_url ? '<a href="'+p.website_url+'" target="_blank">'+p.website_url+'</a>' : '-'}</td>
+          <td><b>${p.score}</b></td>
+        </tr>`).join(''));
 
       document.getElementById('safety_tbl').innerHTML =
         '<tr><th>Date</th><th>Category</th><th>Description</th><th>Status</th><th>Actions</th></tr>' +

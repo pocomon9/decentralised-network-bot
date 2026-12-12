@@ -1,0 +1,182 @@
+"""Current Hackathon service: Community-only Christmas/New Year Giftcard Networking Challenge."""
+
+from __future__ import annotations
+
+import secrets
+from typing import Any, Optional
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from database.models.core import Community, HackathonParticipant, HackathonVote, User
+from services.network import get_user_active_membership
+
+HACKATHON_TITLE = "Christmas & New Year Giftcard Networking Hackathon"
+
+HACKATHON_REWARDS_TEXT = (
+    "🏆 <b>Current Hackathon Rewards &amp; Perks</b>\n\n"
+    "🥇 <b>Grand Network Champion (1st Place):</b>\n"
+    "• Cash / Bounty Prize Pool + Official Winner Certificate\n"
+    "• Verified <b>Hackathon Champion</b> badge on your Member Pass\n"
+    "• Featured Spotlight across the entire Decentralised Network\n"
+    "• Direct Fast-Track to Regional Coordinator / Central Leadership\n\n"
+    "🥈🥉 <b>Top 10 Builders &amp; Networkers:</b>\n"
+    "• Priority access to paid tech roles, sponsorships &amp; bounties\n"
+    "• Exclusive startup &amp; Web3/AI incubation mentorship\n"
+    "• Official Recognition Certificates for your LinkedIn &amp; Resume\n\n"
+    "🌐 <b>Top Community Bonus:</b>\n"
+    "• The community with the highest combined Hackathon connections wins "
+    "<b>Official Partner Spotlight &amp; Sponsored Campus Event Support</b>!"
+)
+
+
+async def generate_unique_hackathon_code(session: AsyncSession) -> str:
+    for _ in range(25):
+        code = f"DN-HACK-{1000 + secrets.randbelow(9000)}"
+        exists = (
+            await session.execute(
+                select(HackathonParticipant.id).where(HackathonParticipant.hackathon_code == code)
+            )
+        ).scalar_one_or_none()
+        if not exists:
+            return code
+    return f"DN-HACK-{secrets.token_hex(3).upper()}"
+
+
+async def get_hackathon_participant(
+    session: AsyncSession, user_id: str
+) -> Optional[HackathonParticipant]:
+    return (
+        await session.execute(
+            select(HackathonParticipant).where(HackathonParticipant.user_id == user_id)
+        )
+    ).scalar_one_or_none()
+
+
+async def participate_in_hackathon(
+    session: AsyncSession,
+    *,
+    user: User,
+    website_url: str = "",
+) -> HackathonParticipant:
+    """Register or update a community member's Hackathon participation & giftcard website URL."""
+    active = await get_user_active_membership(session, user.id)
+    if not active:
+        raise ValueError(
+            "Only active Community Members can participate in the Hackathon! "
+            "Join or create a community in Your Network first."
+        )
+    _, comm = active
+    part = await get_hackathon_participant(session, user.id)
+    clean_url = website_url.strip()
+    if clean_url and not clean_url.startswith(("http://", "https://")):
+        clean_url = "https://" + clean_url
+
+    if part:
+        if clean_url:
+            part.website_url = clean_url
+            await session.commit()
+            await session.refresh(part)
+        return part
+
+    code = await generate_unique_hackathon_code(session)
+    part = HackathonParticipant(
+        user_id=user.id,
+        community_id=comm.id,
+        hackathon_code=code,
+        website_url=clean_url,
+        score=0,
+    )
+    session.add(part)
+    await session.commit()
+    await session.refresh(part)
+    return part
+
+
+async def submit_hackathon_code_entry(
+    session: AsyncSession,
+    *,
+    voter_user: User,
+    hackathon_code: str,
+) -> tuple[HackathonParticipant, User]:
+    """Allow an active community member to enter someone else's Unique Hackathon ID once."""
+    active = await get_user_active_membership(session, voter_user.id)
+    if not active:
+        raise ValueError(
+            "Only active Community Members can enter a Hackathon ID! "
+            "Join or create a community in Your Network first."
+        )
+
+    code_clean = hackathon_code.strip().upper()
+    part = (
+        await session.execute(
+            select(HackathonParticipant).where(func.upper(HackathonParticipant.hackathon_code) == code_clean)
+        )
+    ).scalar_one_or_none()
+    if not part:
+        raise ValueError(f"No Hackathon participant found with ID '{code_clean}'.")
+    if part.user_id == voter_user.id:
+        raise ValueError("You cannot enter your own Unique Hackathon ID!")
+
+    existing_vote = (
+        await session.execute(select(HackathonVote).where(HackathonVote.voter_user_id == voter_user.id))
+    ).scalar_one_or_none()
+    if existing_vote:
+        raise ValueError("You have already submitted a Hackathon ID entry!")
+
+    session.add(HackathonVote(voter_user_id=voter_user.id, participant_id=part.id))
+    part.score += 1
+    await session.commit()
+    await session.refresh(part)
+    owner = (await session.execute(select(User).where(User.id == part.user_id))).scalar_one()
+    return part, owner
+
+
+async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = None) -> dict[str, Any]:
+    """Return hackathon participation status, leaderboard, and community eligibility."""
+    is_member = False
+    my_part = None
+    has_voted = False
+    if user:
+        is_member = (await get_user_active_membership(session, user.id)) is not None
+        my_part = await get_hackathon_participant(session, user.id)
+        has_voted = (
+            await session.execute(select(HackathonVote.id).where(HackathonVote.voter_user_id == user.id))
+        ).scalar_one_or_none() is not None
+
+    rows = (
+        await session.execute(
+            select(HackathonParticipant, User, Community)
+            .join(User, User.id == HackathonParticipant.user_id)
+            .join(Community, Community.id == HackathonParticipant.community_id)
+            .order_by(HackathonParticipant.score.desc(), HackathonParticipant.created_at.asc())
+            .limit(15)
+        )
+    ).all()
+
+    leaderboard = [
+        {
+            "id": p.id,
+            "hackathon_code": p.hackathon_code,
+            "name": u.full_name,
+            "community_name": c.name,
+            "website_url": p.website_url,
+            "score": p.score,
+        }
+        for p, u, c in rows
+    ]
+    return {
+        "title": HACKATHON_TITLE,
+        "is_community_member": is_member,
+        "has_voted": has_voted,
+        "my_participation": (
+            {
+                "hackathon_code": my_part.hackathon_code,
+                "website_url": my_part.website_url,
+                "score": my_part.score,
+            }
+            if my_part
+            else None
+        ),
+        "leaderboard": leaderboard,
+    }

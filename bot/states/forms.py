@@ -71,6 +71,11 @@ class NetworkStates(StatesGroup):
     custom_role_name = State()
 
 
+class HackathonStates(StatesGroup):
+    waiting_entry_code = State()
+    waiting_website_url = State()
+
+
 class AdminStates(StatesGroup):
     broadcast_audience = State()
     broadcast_title = State()

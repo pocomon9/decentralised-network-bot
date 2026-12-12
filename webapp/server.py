@@ -16,6 +16,11 @@ from config.settings import get_settings
 from database.connection import get_db_session, init_db
 from database.models.core import College, Complaint, EventRegistration, Opportunity, User
 from services.colleges import search_colleges
+from services.hackathon import (
+    get_hackathon_overview,
+    participate_in_hackathon,
+    submit_hackathon_code_entry,
+)
 from services.network import (
     DEFAULT_ROLES,
     LEADER_PERMISSIONS,
@@ -162,6 +167,7 @@ async def handle_me(request: web.Request) -> web.Response:
                 ),
                 "roles_catalog": DEFAULT_ROLES,
                 "perms_catalog": LEADER_PERMISSIONS,
+                "hackathon": await get_hackathon_overview(session, user),
                 "opportunities": [
                     {
                         "id": o.id,
@@ -445,6 +451,50 @@ async def handle_referral_poster(request: web.Request) -> web.Response:
     )
 
 
+async def handle_hackathon_participate(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, tg_id)
+        if not user:
+            return web.json_response({"ok": False, "error": "Register first."}, status=404)
+        try:
+            part = await participate_in_hackathon(
+                session, user=user, website_url=str(body.get("website_url", "")).strip()
+            )
+            return web.json_response(
+                {
+                    "ok": True,
+                    "hackathon_code": part.hackathon_code,
+                    "message": f"Hackathon ID ready: {part.hackathon_code}",
+                }
+            )
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+
+async def handle_hackathon_enter(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    async with get_db_session() as session:
+        voter = await get_user_by_telegram_id(session, tg_id)
+        if not voter:
+            return web.json_response({"ok": False, "error": "Register first."}, status=404)
+        try:
+            part, owner = await submit_hackathon_code_entry(
+                session, voter_user=voter, hackathon_code=str(body.get("hackathon_code", ""))
+            )
+            return web.json_response(
+                {"ok": True, "message": f"Entered {part.hackathon_code} ({owner.full_name})!"}
+            )
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+
 def create_webapp() -> web.Application:
     app = web.Application(middlewares=[cors_middleware])
     app.router.add_get("/", handle_app_page)
@@ -456,6 +506,8 @@ def create_webapp() -> web.Application:
     app.router.add_post("/api/opportunities/register", handle_opportunity_register)
     app.router.add_post("/api/safety/report", handle_safety_report)
     app.router.add_get("/api/referral-poster", handle_referral_poster)
+    app.router.add_post("/api/hackathon/participate", handle_hackathon_participate)
+    app.router.add_post("/api/hackathon/enter", handle_hackathon_enter)
     app.router.add_post("/api/network/join", handle_network_join)
     app.router.add_post("/api/network/create", handle_network_create)
     app.router.add_post("/api/network/update", handle_network_update)

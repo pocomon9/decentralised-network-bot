@@ -169,6 +169,25 @@ class CommunityUpdate(Base, TimestampMixin):
     body: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class HackathonParticipant(Base, TimestampMixin):
+    __tablename__ = "hackathon_participants"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True, nullable=False)
+    community_id: Mapped[str] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), index=True, nullable=False)
+    hackathon_code: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
+    website_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class HackathonVote(Base, TimestampMixin):
+    __tablename__ = "hackathon_votes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    voter_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True, nullable=False)
+    participant_id: Mapped[str] = mapped_column(ForeignKey("hackathon_participants.id", ondelete="CASCADE"), index=True, nullable=False)
+
+
 class Branch(Base, TimestampMixin):
     __tablename__ = "branches"
 

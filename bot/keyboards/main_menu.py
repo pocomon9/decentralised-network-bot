@@ -6,7 +6,7 @@ from config.settings import get_settings
 MAIN_MENU_ITEMS = [
     ("Join Network", "menu:join_network"),
     ("Your Network", "menu:your_network"),
-    ("Find My College", "menu:find_college"),
+    ("Current Hackathon", "menu:hackathon"),
     ("My Referrals", "menu:my_referrals"),
     ("My Community", "menu:my_community"),
     ("Opportunities", "menu:opportunities"),

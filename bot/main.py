@@ -10,6 +10,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from bot.handlers.admin import router as admin_router
 from bot.handlers.colleges import router as colleges_router
+from bot.handlers.hackathon import router as hackathon_router
 from bot.handlers.info import router as info_router
 from bot.handlers.leadership import router as leadership_router
 from bot.handlers.logtst_bridge import logtst_router
@@ -40,6 +41,7 @@ def create_dispatcher() -> Dispatcher:
     dp.include_router(start_router)
     dp.include_router(registration_router)
     dp.include_router(colleges_router)
+    dp.include_router(hackathon_router)
     dp.include_router(your_network_router)
     dp.include_router(leadership_router)
     dp.include_router(info_router)

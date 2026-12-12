@@ -21,8 +21,14 @@ WELCOME_TEXT = (
 
 @router.message(CommandStart())
 async def cmd_start(message: Message, command: CommandObject, state: FSMContext) -> None:
-    """Handle /start (including referral deep links) and display Main Menu."""
+    """Handle /start (including referral & /start hakathon deep links) and display Main Menu."""
     if command.args:
+        arg = command.args.strip().lower()
+        if arg in {"hakathon", "hackathon"}:
+            from bot.handlers.hackathon import _render_hackathon_menu
+            text, kb = await _render_hackathon_menu(message.from_user.id)
+            await message.answer(text, reply_markup=kb, parse_mode="HTML")
+            return
         await state.update_data(referral_code_used=command.args.strip().upper())
 
     await message.answer(
