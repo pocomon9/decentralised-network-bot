@@ -3,8 +3,8 @@ name: Bot Runner - Profile 2
 on:
   workflow_dispatch:
   schedule:
-    # Backup safety-net cron (UTC)
-    - cron: "0 6,18 * * *"
+    # Backup safety-net cron (UTC, 4h staggered)
+    - cron: "0 4,12,20 * * *"
 
 concurrency:
   group: bot-runner-profile-2
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 260
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python 3.12
@@ -35,5 +35,5 @@ jobs:
           GITHUB_DATA_REPO: ${{ secrets.DATA_REPO }}
           BOT_PROFILE: "profile-2"
           NEXT_WORKFLOW: "bot_profile_1.yml"
-          MAX_RUNTIME_SECONDS: "18900"
+          MAX_RUNTIME_SECONDS: "14400"
         run: python scripts/gh_runner.py
