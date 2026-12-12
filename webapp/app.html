@@ -578,7 +578,7 @@
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
           <div class="muted" style="margin-bottom:10px;"><b>${u.ref_colleges} / 3</b> distinct colleges • ${u.ref_total} total referrals</div>
           <div class="row">
-            <button class="primary" onclick='shareWhatsApp(${JSON.stringify(waUrl)}, ${JSON.stringify(waMsg)})'>Share Poster + Message on WhatsApp</button>
+            <button class="primary" onclick="openExternal('${waUrl}')">Share Message on WhatsApp</button>
             <button class="sec" onclick="openExternal('${tgUrl}')">Telegram Share</button>
           </div>
           <button class="sec" style="margin-top:8px;" onclick="downloadPoster()">Download Referral Poster + QR</button>
