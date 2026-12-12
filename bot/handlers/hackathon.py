@@ -68,16 +68,29 @@ async def _render_hackathon_hub(tg_id: int) -> tuple[str, InlineKeyboardMarkup]:
 
 async def _render_hackathon1_menu(tg_id: int) -> tuple[str, InlineKeyboardMarkup]:
     settings = get_settings()
+    direct_link = f"https://t.me/{settings.bot_username}?start=hakathon1"
     async with get_db_session() as session:
         user = await get_user_by_telegram_id(session, tg_id)
-        if not user:
-            return (
-                "<b>Hackathon 1</b>\n\nPlease register via <b>Join Network</b> first, then join a community in <b>Your Network</b>.",
-                build_back_to_menu_keyboard(),
-            )
-        ov = await get_hackathon_overview(session, user)
+        ov = await get_hackathon_overview(session, user) if user else {"is_community_member": False, "my_participation": None}
 
-    direct_link = f"https://t.me/{settings.bot_username}?start=hakathon1"
+    if not user:
+        text = (
+            f"🎄 <b>Hackathon 1: {HACKATHON_TITLE}</b>\n"
+            f"📅 <b>Winner Decided:</b> {HACKATHON_1_DEADLINE}\n"
+            f"🔗 <b>Direct Link:</b> <code>{direct_link}</code>\n\n"
+            "• You can <b>Enter Someone's Hackathon ID</b> &amp; view <b>Hackathon Rewards</b> right now without registering!\n"
+            "• To <b>Participate</b> and get your own Unique Hackathon ID, register via <b>Join Network</b> and join a community in <b>Your Network</b>."
+        )
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="Enter Someone's Hackathon ID", callback_data="hack:enter_id")],
+                [InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards")],
+                [InlineKeyboardButton(text="Join Network (To Participate)", callback_data="menu:join_network")],
+                [InlineKeyboardButton(text="Back to Hackathons", callback_data="menu:hackathon")],
+            ]
+        )
+        return text, kb
+
     if not ov["is_community_member"]:
         text = (
             f"🎄 <b>Hackathon 1: {HACKATHON_TITLE}</b>\n"
@@ -219,11 +232,6 @@ async def cb_hackathon_rewards(callback: CallbackQuery) -> None:
 
 @router.callback_query(F.data == "hack:enter_id")
 async def cb_hack_enter_id(callback: CallbackQuery, state: FSMContext) -> None:
-    async with get_db_session() as session:
-        user = await get_user_by_telegram_id(session, callback.from_user.id)
-    if not user:
-        await callback.answer("Please register via Join Network first!", show_alert=True)
-        return
     await state.set_state(HackathonStates.waiting_entry_code)
     if callback.message:
         await callback.message.edit_text(
@@ -242,12 +250,14 @@ async def msg_hack_enter_id(message: Message, state: FSMContext) -> None:
     code = (message.text or "").strip().upper()
     async with get_db_session() as session:
         voter = await get_user_by_telegram_id(session, message.from_user.id)
-        if not voter:
-            await state.clear()
-            await message.answer("Register first via Join Network.", reply_markup=build_back_to_menu_keyboard())
-            return
         try:
-            part, owner = await submit_hackathon_code_entry(session, voter_user=voter, hackathon_code=code)
+            part, owner = await submit_hackathon_code_entry(
+                session,
+                voter_telegram_id=message.from_user.id,
+                voter_name=message.from_user.full_name or "Telegram User",
+                voter_user=voter,
+                hackathon_code=code,
+            )
         except ValueError as exc:
             await message.answer(
                 f"❌ {exc}",

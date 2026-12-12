@@ -84,6 +84,11 @@ async def init_db(engine: Optional[AsyncEngine] = None) -> None:
             if "community_code" not in col_names:
                 await conn.execute(text("ALTER TABLE communities ADD COLUMN community_code VARCHAR(32)"))
                 await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_communities_community_code ON communities (community_code)"))
+            hv_cols = (await conn.execute(text("PRAGMA table_info(hackathon_votes)"))).fetchall()
+            hv_names = {c[1] for c in hv_cols}
+            if hv_names and "voter_telegram_id" not in hv_names:
+                await conn.execute(text("DROP TABLE IF EXISTS hackathon_votes"))
+                await conn.run_sync(Base.metadata.create_all)
 
 
 async def check_database_health() -> tuple[bool, str]:

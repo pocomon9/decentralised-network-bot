@@ -19,7 +19,7 @@ HACKATHON_2_STATUS = "STARTING SOON"
 HACKATHON_REWARDS_TEXT = (
     "🏆 <b>Current Hackathon Rewards &amp; Perks</b>\n\n"
     "🥇 <b>Grand Network Champion (1st Place):</b>\n"
-    "• Cash / Bounty Prize Pool + Official Winner Certificate\n"
+    "• Bounty Prize Pool + Official Winner Certificate\n"
     "• Verified <b>Hackathon Champion</b> badge on your Member Pass\n"
     "• Featured Spotlight across the entire Decentralised Network\n"
     "• Direct Fast-Track to Regional Coordinator / Central Leadership\n\n"
@@ -99,10 +99,12 @@ async def participate_in_hackathon(
 async def submit_hackathon_code_entry(
     session: AsyncSession,
     *,
-    voter_user: User,
+    voter_telegram_id: int,
+    voter_name: str = "Telegram User",
+    voter_user: Optional[User] = None,
     hackathon_code: str,
 ) -> tuple[HackathonParticipant, User]:
-    """Allow any registered user to enter someone else's Unique Hackathon ID once."""
+    """Allow any user (registered or unregistered) to enter someone else's Unique Hackathon ID once."""
     code_clean = hackathon_code.strip().upper()
     part = (
         await session.execute(
@@ -111,20 +113,29 @@ async def submit_hackathon_code_entry(
     ).scalar_one_or_none()
     if not part:
         raise ValueError(f"No Hackathon participant found with ID '{code_clean}'.")
-    if part.user_id == voter_user.id:
+    if voter_user and part.user_id == voter_user.id:
+        raise ValueError("You cannot enter your own Unique Hackathon ID!")
+    owner = (await session.execute(select(User).where(User.id == part.user_id))).scalar_one()
+    if owner.telegram_user_id == voter_telegram_id:
         raise ValueError("You cannot enter your own Unique Hackathon ID!")
 
     existing_vote = (
-        await session.execute(select(HackathonVote).where(HackathonVote.voter_user_id == voter_user.id))
+        await session.execute(select(HackathonVote).where(HackathonVote.voter_telegram_id == voter_telegram_id))
     ).scalar_one_or_none()
     if existing_vote:
         raise ValueError("You have already submitted a Hackathon ID entry!")
 
-    session.add(HackathonVote(voter_user_id=voter_user.id, participant_id=part.id))
+    session.add(
+        HackathonVote(
+            voter_telegram_id=voter_telegram_id,
+            voter_name=(voter_user.full_name if voter_user else voter_name) or "Telegram User",
+            voter_user_id=voter_user.id if voter_user else None,
+            participant_id=part.id,
+        )
+    )
     part.score += 1
     await session.commit()
     await session.refresh(part)
-    owner = (await session.execute(select(User).where(User.id == part.user_id))).scalar_one()
     return part, owner
 
 
@@ -144,15 +155,15 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
             v_rows = (
                 await session.execute(
                     select(HackathonVote, User)
-                    .join(User, User.id == HackathonVote.voter_user_id)
+                    .outerjoin(User, User.id == HackathonVote.voter_user_id)
                     .where(HackathonVote.participant_id == my_part.id)
                     .order_by(HackathonVote.created_at.desc())
                 )
             ).all()
             my_voters = [
                 {
-                    "name": vu.full_name,
-                    "member_id": vu.member_id,
+                    "name": vu.full_name if vu else hv.voter_name,
+                    "member_id": vu.member_id if vu else f"TG-{hv.voter_telegram_id}",
                     "entered_at": hv.created_at.strftime("%Y-%m-%d %H:%M") if hv.created_at else "",
                 }
                 for hv, vu in v_rows

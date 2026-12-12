@@ -213,19 +213,25 @@ async def test_hackathon_community_only_and_unique_id_entries(net_session):
 
     # Cannot enter own ID
     with pytest.raises(ValueError, match="own"):
-        await submit_hackathon_code_entry(net_session, voter_user=leader, hackathon_code=part.hackathon_code)
+        await submit_hackathon_code_entry(
+            net_session, voter_telegram_id=leader.telegram_user_id, voter_user=leader, hackathon_code=part.hackathon_code
+        )
 
-    # Member enters leader's Hackathon ID -> score becomes 1
-    updated, _ = await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)
+    # Unregistered user CAN enter someone's Hackathon ID once without registering!
+    updated, _ = await submit_hackathon_code_entry(
+        net_session, voter_telegram_id=99001, voter_name="Unregistered Friend", voter_user=None, hackathon_code=part.hackathon_code
+    )
     assert updated.score == 1
+
+    # Duplicate entry blocked by telegram_id
+    with pytest.raises(ValueError, match="already"):
+        await submit_hackathon_code_entry(
+            net_session, voter_telegram_id=99001, voter_name="Unregistered Friend", voter_user=None, hackathon_code=part.hackathon_code
+        )
 
     from services.hackathon import get_hackathon_overview
     ov = await get_hackathon_overview(net_session, leader)
     assert ov["my_participation"]["score"] == 1
     assert len(ov["my_participation"]["voters"]) == 1
-    assert ov["my_participation"]["voters"][0]["name"] == "Member"
+    assert ov["my_participation"]["voters"][0]["name"] == "Unregistered Friend"
     assert ov["hackathon_2"]["status"] == "STARTING SOON"
-
-    # Duplicate entry blocked
-    with pytest.raises(ValueError, match="already"):
-        await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)

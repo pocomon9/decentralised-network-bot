@@ -484,11 +484,13 @@ async def handle_hackathon_enter(request: web.Request) -> web.Response:
     body = await request.json()
     async with get_db_session() as session:
         voter = await get_user_by_telegram_id(session, tg_id)
-        if not voter:
-            return web.json_response({"ok": False, "error": "Register first."}, status=404)
         try:
             part, owner = await submit_hackathon_code_entry(
-                session, voter_user=voter, hackathon_code=str(body.get("hackathon_code", ""))
+                session,
+                voter_telegram_id=tg_id,
+                voter_name=voter.full_name if voter else "Telegram User",
+                voter_user=voter,
+                hackathon_code=str(body.get("hackathon_code", "")),
             )
             return web.json_response(
                 {"ok": True, "message": f"Entered {part.hackathon_code} ({owner.full_name})!"}

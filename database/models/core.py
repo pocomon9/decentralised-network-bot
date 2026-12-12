@@ -184,7 +184,9 @@ class HackathonVote(Base, TimestampMixin):
     __tablename__ = "hackathon_votes"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    voter_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True, nullable=False)
+    voter_telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    voter_name: Mapped[str] = mapped_column(String(200), default="Telegram User", nullable=False)
+    voter_user_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
     participant_id: Mapped[str] = mapped_column(ForeignKey("hackathon_participants.id", ondelete="CASCADE"), index=True, nullable=False)
 
 
