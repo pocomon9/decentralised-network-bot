@@ -22,6 +22,7 @@ from config.settings import get_settings
 from database.connection import check_database_health, get_db_session, init_db
 from database.seed.seed_data import seed_base_metadata, seed_colleges_from_json
 from services.colleges import refresh_college_cache
+from services.hackathon import migrate_legacy_hackathon_codes
 from services.network import backfill_community_codes_and_leaders, enforce_15_day_elimination_policy
 
 # Force IPv4 DNS resolution on Windows to avoid IPv6 Telegram API timeout hangs
@@ -57,6 +58,7 @@ async def bootstrap_database() -> None:
         added = await seed_colleges_from_json(session)
         total = await refresh_college_cache(session)
         await backfill_community_codes_and_leaders(session)
+        await migrate_legacy_hackathon_codes(session)
         dismissed = await enforce_15_day_elimination_policy(session)
         logging.getLogger("decentralised_network").info(
             "College cache warmed (%d colleges; newly seeded: %d; eliminated_dismissed: %d).",

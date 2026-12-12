@@ -77,6 +77,29 @@ async def generate_unique_hackathon_code(session: AsyncSession) -> str:
     return f"BL-EVT-{secrets.token_hex(3).upper()}"
 
 
+async def migrate_legacy_hackathon_codes(session: AsyncSession) -> int:
+    """Convert any existing DN-HACK-* codes to BL-EVT-* so no legacy code keeps 'HACK'."""
+    rows = (
+        await session.execute(
+            select(HackathonParticipant).where(HackathonParticipant.hackathon_code.like("DN-HACK-%"))
+        )
+    ).scalars().all()
+    changed = 0
+    for part in rows:
+        suffix = part.hackathon_code.replace("DN-HACK-", "", 1)
+        candidate = f"BL-EVT-{suffix}"
+        taken = (
+            await session.execute(
+                select(HackathonParticipant.id).where(HackathonParticipant.hackathon_code == candidate)
+            )
+        ).scalar_one_or_none()
+        part.hackathon_code = await generate_unique_hackathon_code(session) if taken else candidate
+        changed += 1
+    if changed:
+        await session.commit()
+    return changed
+
+
 async def get_hackathon_participant(
     session: AsyncSession, user_id: str
 ) -> Optional[HackathonParticipant]:
