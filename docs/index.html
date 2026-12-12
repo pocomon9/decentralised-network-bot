@@ -275,12 +275,25 @@
       try {
         const d = await api('/api/me');
         if (!d.registered) {
-          document.getElementById('member_badge').textContent = 'Unregistered';
+          document.getElementById('member_badge').textContent = 'Join Network';
           document.getElementById('view_network').innerHTML = `
             <div class="card">
-              <h3 class="card-title">Complete Registration in Bot</h3>
-              <p class="muted" style="margin-top:6px;">Open <b>@DecentralisedCommunity_Bot</b> and tap <b>Join Network</b> to create your student profile, then reopen this WebApp.</p>
+              <div class="card-hdr"><h3 class="card-title">Join Decentralised Network</h3><span class="pill accent">Registration</span></div>
+              <p class="muted" style="margin-top:0;">Complete your student profile to unlock Your Network, Communities, Referrals &amp; Opportunities.</p>
+              <label>Full Name</label><input id="r_name" placeholder="Your full name" />
+              <label>Age</label><input id="r_age" type="number" placeholder="e.g. 20" />
+              <label>Search &amp; Select College</label><input id="r_col_q" placeholder="Type 2+ chars to search college..." oninput="searchRegCollege()" />
+              <select id="r_col_id"><option value="">Search college above first...</option></select>
+              <label>Course</label><input id="r_course" placeholder="e.g. B.Tech CSE" />
+              <label>Academic Year</label><input id="r_year" placeholder="e.g. 2nd Year" />
+              <label>Preferred Department</label>
+              <select id="r_dept"><option>Campus Management</option><option>Technical</option><option>Media</option><option>Operations</option><option>Outreach</option></select>
+              <label>Skills (comma separated)</label><input id="r_skills" placeholder="Python, Design, Leadership" />
+              <label>Email</label><input id="r_email" type="email" placeholder="you@example.com" />
+              <label>Referral Code (Optional)</label><input id="r_ref" placeholder="DN..." />
+              <button class="primary" onclick="submitRegistration()">Complete Registration</button>
             </div>`;
+          renderCollegesUI();
           return;
         }
         document.getElementById('member_badge').textContent = d.user.member_id;
@@ -402,7 +415,7 @@
 
     function renderOpps(opps) {
       document.getElementById('view_opps').innerHTML = opps.length
-        ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill accent">${o.status}</span></div><div class="muted" style="font-weight:600;color:var(--accent);">${o.category}</div><p class="muted" style="margin:6px 0 0;">${o.description}</p>${o.registration_info ? `<div class="muted" style="margin-top:6px;color:var(--text);">${o.registration_info}</div>` : ''}</div>`).join('')
+        ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill accent">${o.status}</span></div><div class="muted" style="font-weight:600;color:var(--accent);">${o.category}</div><p class="muted" style="margin:6px 0 10px;">${o.description}</p>${o.registration_info ? `<div class="muted" style="margin-bottom:10px;color:var(--text);">${o.registration_info}</div>` : ''}<button class="primary sm" onclick="registerOpp('${o.id}')">Register Interest</button></div>`).join('')
         : '<div class="card"><p class="muted" style="margin:0;">No active opportunities at the moment.</p></div>';
     }
 
@@ -434,6 +447,7 @@
       const pct = Math.min(100, Math.round((u.ref_colleges / 3) * 100));
       const waMsg = `Hey! We're building *Decentralised Network* — the biggest connection with the biggest decentralised network of student communities, earning opportunities, hackathons & bounties!\n\nJoin here: ${u.referral_link}\nReferral Code: ${u.referral_code}`;
       const waUrl = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(u.referral_link)}&text=${encodeURIComponent('Join Decentralised Network! ' + u.referral_link)}`;
       document.getElementById('view_profile').innerHTML = `
         <div class="card">
           <div class="card-hdr"><h3 class="card-title">${u.full_name}</h3><span class="pill accent">${u.role}</span></div>
@@ -443,13 +457,80 @@
             <div class="meta-box"><div class="meta-lbl">Institution</div><div class="meta-val">${u.college}</div></div>
             <div class="meta-box"><div class="meta-lbl">Location</div><div class="meta-val">${u.location}</div></div>
           </div>
+          <details style="margin-top:8px;">
+            <summary class="muted" style="cursor:pointer;font-weight:600;color:var(--accent);">Edit Course / Department</summary>
+            <div style="margin-top:10px;">
+              <input id="ep_course" value="${u.course}" placeholder="Course" />
+              <input id="ep_dept" value="${u.department}" placeholder="Department" />
+              <button class="sec" onclick="saveProfileEdit()">Save Profile</button>
+            </div>
+          </details>
         </div>
         <div class="card">
           <div class="card-hdr"><h3 class="card-title">Referrals &amp; Earning Network</h3><span class="code-btn" onclick="copyText('${u.referral_code}','Copied referral code')">${u.referral_code} • Copy</span></div>
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
-          <div class="muted" style="margin-bottom:12px;"><b>${u.ref_colleges} / 3</b> distinct colleges • ${u.ref_total} total referrals</div>
-          <button class="primary" onclick="window.open('${waUrl}','_blank')">Share Invite on WhatsApp</button>
+          <div class="muted" style="margin-bottom:10px;"><b>${u.ref_colleges} / 3</b> distinct colleges • ${u.ref_total} total referrals</div>
+          <div class="row">
+            <button class="primary" onclick="window.open('${waUrl}','_blank')">WhatsApp Share</button>
+            <button class="sec" onclick="window.open('${tgUrl}','_blank')">Telegram Share</button>
+          </div>
+          <button class="sec" style="margin-top:8px;" onclick="downloadPoster()">Download Referral Poster + QR</button>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">Safety &amp; Guidelines</h3><span class="pill">Confidential</span></div>
+          <p class="muted" style="margin-top:0;">• 1 User = 1 Community • Multiple communities per campus allowed • Communities ≥ 15 days old with &lt; 30 members are dismissed to combine.</p>
+          <select id="s_cat"><option>Harassment / Misconduct</option><option>Spam / Scam</option><option>Community Dispute</option><option>Other Safety Concern</option></select>
+          <textarea id="s_desc" placeholder="Describe your concern confidentially..."></textarea>
+          <button class="danger" onclick="submitSafetyReport()">Submit Safety Report</button>
         </div>`;
+    }
+
+    let regColTimer = null;
+    function searchRegCollege() {
+      clearTimeout(regColTimer);
+      const q = document.getElementById('r_col_q').value.trim();
+      if (q.length < 2) return;
+      regColTimer = setTimeout(async () => {
+        try {
+          const r = await api('/api/colleges?q=' + encodeURIComponent(q));
+          const sel = document.getElementById('r_col_id');
+          sel.innerHTML = r.colleges.length
+            ? r.colleges.map(c => `<option value="${c.id}">${c.name} (${c.city})</option>`).join('')
+            : '<option value="">No matching college</option>';
+        } catch {}
+      }, 250);
+    }
+    async function submitRegistration() {
+      try {
+        const r = await api('/api/register', 'POST', {
+          full_name: document.getElementById('r_name').value,
+          age: document.getElementById('r_age').value,
+          college_id: document.getElementById('r_col_id').value,
+          course: document.getElementById('r_course').value,
+          academic_year: document.getElementById('r_year').value,
+          department: document.getElementById('r_dept').value,
+          skills: document.getElementById('r_skills').value,
+          email: document.getElementById('r_email').value,
+          referral_code: document.getElementById('r_ref').value,
+        });
+        haptic('medium'); toast(r.message); load();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function saveProfileEdit() {
+      try { const r = await api('/api/profile/update', 'POST', { course: document.getElementById('ep_course').value, department: document.getElementById('ep_dept').value }); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function registerOpp(id) {
+      try { const r = await api('/api/opportunities/register', 'POST', { opportunity_id: id }); haptic('medium'); toast(r.message); } catch (e) { toast(e.message, true); }
+    }
+    async function submitSafetyReport() {
+      try { const r = await api('/api/safety/report', 'POST', { category: document.getElementById('s_cat').value, description: document.getElementById('s_desc').value }); document.getElementById('s_desc').value=''; toast(r.message); } catch (e) { toast(e.message, true); }
+    }
+    async function downloadPoster() {
+      try {
+        const base = await resolveBackend();
+        const sep = QS_TG ? `&tg_id=${encodeURIComponent(QS_TG)}` : '';
+        window.open(`${base}/api/referral-poster?initData=${encodeURIComponent(INIT_DATA)}${sep}`, '_blank');
+      } catch (e) { toast(e.message, true); }
     }
 
     async function joinComm() {

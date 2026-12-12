@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from config.settings import get_settings
 from database.connection import get_db_session, init_db
-from database.models.core import College, Opportunity, User
+from database.models.core import College, Complaint, EventRegistration, Opportunity, User
 from services.colleges import search_colleges
 from services.network import (
     DEFAULT_ROLES,
@@ -30,8 +30,9 @@ from services.network import (
     request_join_community_by_code,
     review_join_request,
 )
+from services.poster import generate_referral_poster_bytes
 from services.referrals import get_referral_dashboard
-from services.registration import get_user_by_telegram_id
+from services.registration import get_user_by_telegram_id, register_student
 
 WEBAPP_HTML = Path(__file__).resolve().parent / "app.html"
 
@@ -306,11 +307,142 @@ async def handle_colleges(request: web.Request) -> web.Response:
         return web.json_response(
             {
                 "colleges": [
-                    {"name": c.official_name, "city": c.city, "state": c.state, "country": c.country}
+                    {
+                        "id": c.id,
+                        "name": c.official_name,
+                        "city": c.city,
+                        "state": c.state,
+                        "country": c.country,
+                        "status": c.branch_status,
+                    }
                     for c in rows
                 ]
             }
         )
+
+
+async def handle_register(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Open inside Telegram Mini App to register."}, status=401)
+    body = await request.json()
+    async with get_db_session() as session:
+        existing = await get_user_by_telegram_id(session, tg_id)
+        if existing:
+            return web.json_response({"ok": True, "member_id": existing.member_id})
+        college = None
+        if body.get("college_id"):
+            college = (await session.execute(select(College).where(College.id == body["college_id"]))).scalar_one_or_none()
+        if not college:
+            return web.json_response({"ok": False, "error": "Please select a valid college from search."}, status=400)
+        try:
+            skills = [s.strip() for s in str(body.get("skills", "General")).split(",") if s.strip()]
+            user = await register_student(
+                session,
+                telegram_user_id=tg_id,
+                telegram_username=body.get("telegram_username") or None,
+                full_name=str(body.get("full_name", "")).strip(),
+                age=int(body["age"]) if str(body.get("age", "")).isdigit() else None,
+                college_id=college.id,
+                college_name_raw=college.official_name,
+                city=college.city,
+                state=college.state,
+                country=college.country,
+                course=str(body.get("course", "")).strip() or "Undergraduate",
+                admission_year=None,
+                graduation_year=None,
+                academic_year=str(body.get("academic_year", "")).strip() or "1st Year",
+                preferred_department=str(body.get("department", "")).strip() or "Campus Management",
+                skills=skills or ["Leadership"],
+                email=str(body.get("email", "")).strip() or None,
+                referral_code_used=str(body.get("referral_code", "")).strip().upper() or None,
+                consented=True,
+            )
+            return web.json_response({"ok": True, "member_id": user.member_id, "message": f"Welcome! Member ID: {user.member_id}"})
+        except Exception as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+
+async def handle_profile_update(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, tg_id)
+        if not user:
+            return web.json_response({"ok": False, "error": "Not registered."}, status=404)
+        if body.get("course"):
+            user.course = str(body["course"]).strip()
+        if body.get("academic_year"):
+            user.academic_year = str(body["academic_year"]).strip()
+        if body.get("department"):
+            user.preferred_department = str(body["department"]).strip()
+        await session.commit()
+        return web.json_response({"ok": True, "message": "Profile updated."})
+
+
+async def handle_opportunity_register(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    opp_id = body.get("opportunity_id", "")
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, tg_id)
+        if not user:
+            return web.json_response({"ok": False, "error": "Not registered."}, status=404)
+        exists = (
+            await session.execute(
+                select(EventRegistration).where(
+                    EventRegistration.opportunity_id == opp_id,
+                    EventRegistration.user_id == user.id,
+                )
+            )
+        ).scalar_one_or_none()
+        if exists:
+            return web.json_response({"ok": True, "message": "Already registered for this opportunity."})
+        session.add(EventRegistration(opportunity_id=opp_id, user_id=user.id, status="REGISTERED"))
+        await session.commit()
+        return web.json_response({"ok": True, "message": "Registered successfully!"})
+
+
+async def handle_safety_report(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    body = await request.json()
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, tg_id)
+        session.add(
+            Complaint(
+                reporter_user_id=user.id if user else None,
+                reporter_telegram_id=tg_id,
+                category=str(body.get("category", "Safety Concern")).strip(),
+                description=str(body.get("description", "")).strip(),
+                is_confidential=True,
+                status="OPEN",
+            )
+        )
+        await session.commit()
+        return web.json_response({"ok": True, "message": "Confidential safety report submitted."})
+
+
+async def handle_referral_poster(request: web.Request) -> web.Response:
+    tg_id = await _resolve_tg_id(request)
+    if not tg_id:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    async with get_db_session() as session:
+        user = await get_user_by_telegram_id(session, tg_id)
+        if not user:
+            return web.json_response({"ok": False, "error": "Not registered."}, status=404)
+        dash = await get_referral_dashboard(session, user)
+    img = generate_referral_poster_bytes(dash["referral_link"], dash["referral_code"])
+    return web.Response(
+        body=img,
+        content_type="image/jpeg",
+        headers={"Content-Disposition": f'attachment; filename="decentralised_qr_{dash["referral_code"]}.jpg"'},
+    )
 
 
 def create_webapp() -> web.Application:
@@ -319,6 +451,11 @@ def create_webapp() -> web.Application:
     app.router.add_get("/app", handle_app_page)
     app.router.add_get("/health", handle_health)
     app.router.add_get("/api/me", handle_me)
+    app.router.add_post("/api/register", handle_register)
+    app.router.add_post("/api/profile/update", handle_profile_update)
+    app.router.add_post("/api/opportunities/register", handle_opportunity_register)
+    app.router.add_post("/api/safety/report", handle_safety_report)
+    app.router.add_get("/api/referral-poster", handle_referral_poster)
     app.router.add_post("/api/network/join", handle_network_join)
     app.router.add_post("/api/network/create", handle_network_create)
     app.router.add_post("/api/network/update", handle_network_update)
