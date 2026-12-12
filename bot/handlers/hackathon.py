@@ -30,9 +30,9 @@ def _render_hackathon2_menu() -> tuple[str, InlineKeyboardMarkup]:
     text = (
         f"💻 <b>Hackathon 2: {HACKATHON_2_TITLE}</b>\n"
         f"Status: <b>{HACKATHON_2_STATUS}</b>\n\n"
-        "Students contribute PRs to Decentralised Network's public repo or partner student repos, "
+        "Students contribute PRs to Baylight's upcoming open-source repo or partner student repos, "
         "earning verified <b>Contributor Badges</b> and <b>Paid Bounty Eligibility</b>.\n\n"
-        "🔗 <b>Public Repo:</b> https://github.com/pocomon9/decentralised-network-bot\n\n"
+        "🔗 <b>Public Repo:</b> Coming Soon\n\n"
         "<i>Stay tuned in Your Network &amp; Opportunities for the official kickoff date!</i>"
     )
     kb = InlineKeyboardMarkup(

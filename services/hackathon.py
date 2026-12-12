@@ -200,8 +200,8 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
         "hackathon_2": {
             "title": HACKATHON_2_TITLE,
             "status": HACKATHON_2_STATUS,
-            "description": "Contribute PRs to Baylight / Decentralised Network's public repo or partner student repos to earn verified Contributor badges and paid bounty eligibility.",
-            "repo_url": "https://github.com/pocomon9/decentralised-network-bot",
+            "description": "Contribute PRs to Baylight's upcoming open-source repo or partner student repos to earn verified Contributor badges and paid bounty eligibility.",
+            "repo_url": "",
         },
         "is_community_member": is_member,
         "has_voted": has_voted,
