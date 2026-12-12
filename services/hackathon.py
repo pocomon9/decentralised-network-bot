@@ -16,6 +16,24 @@ HACKATHON_1_DEADLINE = "January 10, 2027"
 HACKATHON_2_TITLE = "Open-Source Weekend Fest"
 HACKATHON_2_STATUS = "STARTING SOON"
 
+HACKATHON_1_GUIDELINES_TEXT = (
+    "📋 <b>Hackathon 1 — Official Guidelines</b>\n\n"
+    "🛠 <b>1. What to Make (AI &amp; Vibe Coding Allowed!):</b>\n"
+    "• Build a festive <b>Christmas &amp; New Year Greeting / Giftcard Website</b> (HTML/CSS/JS, React, or any stack).\n"
+    "• <b>Vibe Coding &amp; AI Tools Allowed:</b> Use ChatGPT, Gemini, Claude, Cursor, Bolt, or v0 to design your site fast!\n"
+    "• Host it free anywhere (GitHub Pages, Vercel, Netlify, etc.).\n\n"
+    "🧩 <b>2. What Must Be on Your Website:</b>\n"
+    "• Your <b>Unique Event ID</b> (e.g. <code>BL-EVT-1042</code>) displayed clearly.\n"
+    "• A button/link to <code>https://t.me/DecentralisedCommunity_Bot?start=hakathon1</code>.\n\n"
+    "📣 <b>3. What to Tell People:</b>\n"
+    "• Share your Giftcard link with friends, classmates &amp; groups.\n"
+    "• Tell them: <i>\"Open my Giftcard, tap the Baylight Bot link, click <b>Enter Someone's Hackathon ID</b>, and submit my ID!\"</i>\n\n"
+    "⚖️ <b>4. Rules &amp; Judging:</b>\n"
+    "• <b>To Participate:</b> You must be an active Community Member in <b>Your Network</b>.\n"
+    "• <b>To Enter an ID:</b> Anyone on Telegram can enter 1 ID (no registration needed).\n"
+    "• <b>Winners Decided:</b> <b>January 10, 2027</b> (Top Communities &amp; Top Individual Connectors)."
+)
+
 HACKATHON_REWARDS_TEXT = (
     "🏆 <b>Current Hackathon Rewards &amp; Perks — It's All About Connections!</b>\n\n"
     "🌐 <b>TRACK 1: Top Communities (Highest Combined Connections)</b>\n"
@@ -48,7 +66,7 @@ HACKATHON_REWARDS_TEXT = (
 
 async def generate_unique_hackathon_code(session: AsyncSession) -> str:
     for _ in range(25):
-        code = f"DN-HACK-{1000 + secrets.randbelow(9000)}"
+        code = f"BL-EVT-{1000 + secrets.randbelow(9000)}"
         exists = (
             await session.execute(
                 select(HackathonParticipant.id).where(HackathonParticipant.hackathon_code == code)
@@ -56,7 +74,7 @@ async def generate_unique_hackathon_code(session: AsyncSession) -> str:
         ).scalar_one_or_none()
         if not exists:
             return code
-    return f"DN-HACK-{secrets.token_hex(3).upper()}"
+    return f"BL-EVT-{secrets.token_hex(3).upper()}"
 
 
 async def get_hackathon_participant(

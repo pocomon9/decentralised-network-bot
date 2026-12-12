@@ -209,7 +209,7 @@ async def test_hackathon_community_only_and_unique_id_entries(net_session):
     await review_join_request(net_session, actor_user=leader, membership_id=mem.id, decision="APPROVED")
 
     part = await participate_in_hackathon(net_session, user=leader, website_url="https://leader.github.io/xmas")
-    assert part.hackathon_code.startswith("DN-HACK-")
+    assert part.hackathon_code.startswith("BL-EVT-")
 
     # Cannot enter own ID
     with pytest.raises(ValueError, match="own"):

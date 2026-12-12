@@ -13,6 +13,7 @@ from config.settings import get_settings
 from database.connection import get_db_session
 from services.hackathon import (
     HACKATHON_1_DEADLINE,
+    HACKATHON_1_GUIDELINES_TEXT,
     HACKATHON_2_STATUS,
     HACKATHON_2_TITLE,
     HACKATHON_REWARDS_TEXT,
@@ -84,7 +85,10 @@ async def _render_hackathon1_menu(tg_id: int) -> tuple[str, InlineKeyboardMarkup
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
                 [InlineKeyboardButton(text="Enter Someone's Hackathon ID", callback_data="hack:enter_id")],
-                [InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards")],
+                [
+                    InlineKeyboardButton(text="Hackathon Guidelines", callback_data="hack:guidelines"),
+                    InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards"),
+                ],
                 [InlineKeyboardButton(text="Join Network (To Participate)", callback_data="menu:join_network")],
                 [InlineKeyboardButton(text="Back to Hackathons", callback_data="menu:hackathon")],
             ]
@@ -96,13 +100,16 @@ async def _render_hackathon1_menu(tg_id: int) -> tuple[str, InlineKeyboardMarkup
             f"🎄 <b>Hackathon 1: {HACKATHON_TITLE}</b>\n"
             f"📅 <b>Winner Decided:</b> {HACKATHON_1_DEADLINE}\n\n"
             "• Anyone registered can <b>Enter Someone's Hackathon ID</b> right now.\n"
-            "• To <b>Participate</b> and get your own Unique Hackathon ID, join or create a community in <b>Your Network</b> first!\n"
+            "• To <b>Participate</b> and get your own Unique Event ID, join or create a community in <b>Your Network</b> first!\n"
         )
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
                 [InlineKeyboardButton(text="Enter Someone's Hackathon ID", callback_data="hack:enter_id")],
+                [
+                    InlineKeyboardButton(text="Hackathon Guidelines", callback_data="hack:guidelines"),
+                    InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards"),
+                ],
                 [InlineKeyboardButton(text="Open Your Network (To Participate)", callback_data="menu:your_network")],
-                [InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards")],
                 [InlineKeyboardButton(text="Back to Hackathons", callback_data="menu:hackathon")],
             ]
         )
@@ -134,7 +141,12 @@ async def _render_hackathon1_menu(tg_id: int) -> tuple[str, InlineKeyboardMarkup
     ]
     if my_p:
         rows.append([InlineKeyboardButton(text=f"My Entries ({my_p['score']} people)", callback_data="hack:my_voters")])
-    rows.append([InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards")])
+    rows.append(
+        [
+            InlineKeyboardButton(text="Hackathon Guidelines", callback_data="hack:guidelines"),
+            InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards"),
+        ]
+    )
     rows.append([InlineKeyboardButton(text="Back to Current Hackathons", callback_data="menu:hackathon")])
     return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -217,6 +229,19 @@ async def cb_hackathon_my_voters(callback: CallbackQuery) -> None:
     await callback.answer()
 
 
+@router.callback_query(F.data == "hack:guidelines")
+async def cb_hackathon_guidelines(callback: CallbackQuery) -> None:
+    if callback.message:
+        await callback.message.edit_text(
+            HACKATHON_1_GUIDELINES_TEXT,
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="Back to Hackathon 1", callback_data="hack:1")]]
+            ),
+            parse_mode="HTML",
+        )
+    await callback.answer()
+
+
 @router.callback_query(F.data == "hack:rewards")
 async def cb_hackathon_rewards(callback: CallbackQuery) -> None:
     if callback.message:
@@ -236,7 +261,7 @@ async def cb_hack_enter_id(callback: CallbackQuery, state: FSMContext) -> None:
     if callback.message:
         await callback.message.edit_text(
             "🔑 <b>Enter Unique Hackathon ID</b>\n\n"
-            "Enter the Unique Hackathon ID shown on the friend's Christmas/New Year Giftcard website (e.g. <code>DN-HACK-1042</code>):",
+            "Enter the Unique Event ID shown on the friend's Christmas/New Year Giftcard website (e.g. <code>BL-EVT-1042</code>):",
             reply_markup=InlineKeyboardMarkup(
                 inline_keyboard=[[InlineKeyboardButton(text="Cancel", callback_data="hack:1")]]
             ),

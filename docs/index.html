@@ -477,9 +477,9 @@
               <span class="code-btn" onclick="copyText('${h1Link}','Copied Hackathon 1 link!')">Copy Bot Link</span>
             </div>
             <div style="margin-bottom:12px;">
-              <label>Enter Someone's Unique Hackathon ID</label>
+              <label>Enter Someone's Unique Event ID</label>
               <div class="row">
-                <input id="hack_entry_code" placeholder="e.g. DN-HACK-1042" style="margin:0;" />
+                <input id="hack_entry_code" placeholder="e.g. BL-EVT-1042" style="margin:0;" />
                 <button class="sec sm" onclick="enterHackathonCode()">Submit ID</button>
               </div>
             </div>
@@ -496,6 +496,15 @@
                 ${my ? `<details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;font-weight:700;color:var(--text);">👥 People Who Entered Your ID (${my.score})</summary>${votersHtml}</details>` : ''}
               </div>
             ` : ''}
+            <details style="margin-top:12px;">
+              <summary class="muted" style="cursor:pointer;font-weight:700;color:var(--text);">📋 Hackathon 1 Guidelines (AI &amp; Vibe Coding Allowed!)</summary>
+              <div class="muted" style="margin-top:8px;line-height:1.55;">
+                • <b>What to Build:</b> A festive Christmas &amp; New Year Giftcard website (GitHub Pages, Vercel, Netlify, or anywhere).<br>
+                • <b>AI &amp; Vibe Coding:</b> 100% allowed! Use ChatGPT, Gemini, Claude, Cursor, Bolt, etc. to build your site fast.<br>
+                • <b>Include on Your Site:</b> Your <b>Unique Event ID</b> (<code>BL-EVT-XXXX</code>) + the direct bot link above so visitors enter your ID.<br>
+                • <b>Eligibility:</b> Joining a community is only required to participate; anyone on Telegram can enter your Event ID once!
+              </div>
+            </details>
             <details style="margin-top:12px;">
               <summary class="muted" style="cursor:pointer;font-weight:700;color:var(--accent);">🏆 View Hackathon Rewards &amp; Perks (2 Tracks)</summary>
               <div class="muted" style="margin-top:8px;line-height:1.55;">
