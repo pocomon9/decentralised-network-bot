@@ -3,8 +3,8 @@ name: Bot Runner - Profile 1
 on:
   workflow_dispatch:
   schedule:
-    # Backup safety-net cron (UTC, 4h staggered)
-    - cron: "0 0,8,16 * * *"
+    # Backup safety-net cron (UTC, 2h staggered)
+    - cron: "0 */2 * * *"
 
 concurrency:
   group: bot-runner-profile-1
@@ -13,18 +13,20 @@ concurrency:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 260
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install cloudflared & Python dependencies
         run: |
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared || true
+          chmod +x /usr/local/bin/cloudflared || true
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Run Bot (Profile 1 -> Profile 2)
+      - name: Run Bot + WebApp (Profile 1 -> Profile 2, 1h)
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_BOT_TOKEN: ${{ secrets.ADMIN_BOT_TOKEN }}
@@ -35,5 +37,5 @@ jobs:
           GITHUB_DATA_REPO: ${{ secrets.DATA_REPO }}
           BOT_PROFILE: "profile-1"
           NEXT_WORKFLOW: "bot_profile_2.yml"
-          MAX_RUNTIME_SECONDS: "14400"
+          MAX_RUNTIME_SECONDS: "3600"
         run: python scripts/gh_runner.py

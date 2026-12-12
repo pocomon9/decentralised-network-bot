@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Decentralised Network</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg: #07140e; --card: #0e2419; --border: #1e4d34; --accent: #22c55e; --text: #ecfdf5; --muted: #86efac; --warn: #f59e0b; --danger: #ef4444; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .hdr h2 { margin: 0; font-size: 18px; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; text-align: center; }
+    .tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #14532d; color: #bbf7d0; }
+    .warn { background: #451a03; color: #fde68a; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; margin-bottom: 8px; font-size: 14px; }
+    button { width: 100%; padding: 10px; border-radius: 8px; border: 0; background: var(--accent); color: #052e16; font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 6px; }
+    button.sec { background: #14532d; color: #ecfdf5; }
+    button.danger { background: var(--danger); color: #fff; }
+    .row { display: flex; gap: 8px; }
+    .item { padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .item:last-child { border-bottom: 0; }
+    .muted { color: #a7f3d0; font-size: 12px; }
+    #toast { position: fixed; bottom: 14px; left: 14px; right: 14px; background: #16a34a; color: #fff; padding: 10px 14px; border-radius: 10px; display: none; text-align: center; font-weight: 600; z-index: 99; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <h2>🌐 Decentralised Network</h2>
+    <span id="member_badge" class="badge">Loading...</span>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('network', this)">Your Network</div>
+    <div class="tab" onclick="showTab('opps', this)">Opportunities</div>
+    <div class="tab" onclick="showTab('profile', this)">Profile</div>
+  </div>
+  <div id="tab_network"></div>
+  <div id="tab_opps" style="display:none;"></div>
+  <div id="tab_profile" style="display:none;"></div>
+  <div id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const INIT_DATA = tg?.initData || hashParams.get('initData') || '';
+    const QS_TG = new URLSearchParams(window.location.search).get('tg_id') || '';
+
+    function toast(msg, err=false) {
+      const t = document.getElementById('toast');
+      t.style.background = err ? '#dc2626' : '#16a34a';
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function showTab(name, el) {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      if (el) el.classList.add('active');
+      ['network', 'opps', 'profile'].forEach(t => {
+        document.getElementById('tab_' + t).style.display = (t === name) ? 'block' : 'none';
+      });
+    }
+
+    async function api(path, method='GET', body=null) {
+      const sep = path.includes('?') ? '&' : '?';
+      const url = path + (QS_TG ? `${sep}tg_id=${encodeURIComponent(QS_TG)}` : '');
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': INIT_DATA },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function load() {
+      try {
+        const d = await api('/api/me');
+        if (!d.registered) {
+          document.getElementById('member_badge').textContent = 'Not Registered';
+          document.getElementById('tab_network').innerHTML = `<div class="card"><h3>Welcome!</h3><p class="muted">Please complete <b>Join Network</b> registration in the Telegram bot first, then reopen this app.</p></div>`;
+          return;
+        }
+        document.getElementById('member_badge').textContent = d.user.member_id;
+        renderNetwork(d);
+        renderOpps(d.opportunities || []);
+        renderProfile(d.user);
+      } catch (e) {
+        document.getElementById('tab_network').innerHTML = `<div class="card"><h3>Connecting...</h3><p class="muted">${e.message}</p></div>`;
+      }
+    }
+
+    function renderNetwork(d) {
+      const el = document.getElementById('tab_network');
+      if (!d.network) {
+        const pend = d.pending_request ? `<div class="card"><span class="badge warn">PENDING</span> Waiting approval for <b>${d.pending_request.community_name}</b> (<code>${d.pending_request.community_code}</code>)</div>` : '';
+        el.innerHTML = pend + `
+          <div class="card">
+            <h3>Join Community (Unique ID)</h3>
+            <input id="join_code" placeholder="Enter Unique Community ID (e.g. DN-COM-1042)" />
+            <button onclick="joinComm()">Send Join Request</button>
+          </div>
+          <div class="card">
+            <h3>Create Community</h3>
+            <p class="muted">1 User = 1 Community • Multiple communities per campus allowed • Reach 30+ members in 15 days.</p>
+            <input id="c_name" placeholder="Community Name" />
+            <textarea id="c_desc" placeholder="Description"></textarea>
+            <select id="c_plat"><option>Telegram</option><option>WhatsApp</option><option>Discord</option></select>
+            <input id="c_link" placeholder="Group Invite Link (optional)" />
+            <input id="c_act" placeholder="Activities (Hackathons, Web3, AI/ML)" />
+            <button onclick="createComm()">Create Community</button>
+          </div>`;
+        return;
+      }
+
+      const n = d.network, p = d.permissions;
+      let html = `
+        <div class="card">
+          <h3>${n.name} <span class="badge">${n.community_code}</span></h3>
+          <p class="muted">👑 Leader: <b>${n.leader_name}</b> • 🏷 Your Role: <b>${p.my_role}</b><br>🏫 ${n.college_name}<br>👥 ${n.member_count} members • ⏳ ${n.age_days}d old ${n.at_risk ? `<span class="badge warn">${n.member_count}/30 (${n.days_left}d left)</span>` : ''}</p>
+          ${!p.is_leader ? `<button class="danger" onclick="leaveComm()">Leave Community</button>` : ''}
+        </div>
+        <div class="card">
+          <h3>📢 Latest Updates</h3>
+          ${p.can_post ? `<input id="u_title" placeholder="Update Title" /><textarea id="u_body" placeholder="Write update for your community..."></textarea><button onclick="postUpd()">Post Update</button>` : ''}
+          ${n.updates.length ? n.updates.map(u => `<div class="item"><b>${u.title}</b> <small class="muted">(${u.created_at})</small><div>${u.body}</div><small class="muted">— ${u.author_name}</small></div>`).join('') : '<p class="muted">No updates yet.</p>'}
+        </div>`;
+
+      if (p.can_approve && n.pending_requests.length) {
+        html += `<div class="card"><h3>📥 Join Requests (${n.pending_requests.length})</h3>` +
+          n.pending_requests.map(r => `<div class="item"><b>${r.full_name}</b> (${r.member_id})<div class="row" style="margin-top:6px;"><button onclick="revReq('${r.membership_id}','APPROVED')">Accept</button><button class="danger" onclick="revReq('${r.membership_id}','REJECTED')">Reject</button></div></div>`).join('') + `</div>`;
+      }
+
+      html += `<div class="card"><h3>👥 Members (${n.member_count})</h3>` +
+        n.members.map(m => `<div class="item">
+          <div>${m.is_leader ? '👑 ' : ''}<b>${m.full_name}</b> — <span class="badge">${m.role_name}</span></div>
+          ${(p.can_roles || p.is_leader) && !m.is_leader ? `
+            <div class="row" style="margin-top:6px;">
+              <select id="role_${m.membership_id}">${d.roles_catalog.filter(r=>r!=='Community Leader').map(r=>`<option ${m.role_name===r?'selected':''}>${r}</option>`).join('')}</select>
+              <button class="sec" onclick="setRole('${m.membership_id}')">Save Role</button>
+            </div>` : ''}
+        </div>`).join('') + `</div>`;
+      el.innerHTML = html;
+    }
+
+    function renderOpps(opps) {
+      document.getElementById('tab_opps').innerHTML = opps.length
+        ? opps.map(o => `<div class="card"><h3>${o.title} <span class="badge">${o.status}</span></h3><p class="muted">${o.category}</p><p>${o.description}</p></div>`).join('')
+        : '<div class="card"><p class="muted">No opportunities published yet.</p></div>';
+    }
+
+    function renderProfile(u) {
+      document.getElementById('tab_profile').innerHTML = `
+        <div class="card">
+          <h3>${u.full_name}</h3>
+          <p class="muted">Member ID: <b>${u.member_id}</b><br>College: ${u.college}<br>Location: ${u.location}<br>Course: ${u.course} (${u.department})<br>Referral Code: <code>${u.referral_code}</code> • Referrals: <b>${u.ref_colleges}/3</b> colleges (${u.ref_total} total)</p>
+        </div>`;
+    }
+
+    async function joinComm() {
+      try { const r = await api('/api/network/join', 'POST', { community_code: document.getElementById('join_code').value }); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function createComm() {
+      try {
+        const r = await api('/api/network/create', 'POST', {
+          name: document.getElementById('c_name').value,
+          description: document.getElementById('c_desc').value,
+          platform: document.getElementById('c_plat').value,
+          invite_link: document.getElementById('c_link').value,
+          activities: document.getElementById('c_act').value,
+        });
+        toast(r.message); load();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function postUpd() {
+      try { const r = await api('/api/network/update', 'POST', { title: document.getElementById('u_title').value, body: document.getElementById('u_body').value }); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function revReq(id, dec) {
+      try { const r = await api('/api/network/request', 'POST', { membership_id: id, decision: dec }); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function setRole(id) {
+      const role = document.getElementById('role_' + id).value;
+      const perms = role === 'Co-Leader' ? ['post_updates','approve_requests','manage_roles'] : (role.includes('Lead') ? ['post_updates','approve_requests'] : []);
+      try { const r = await api('/api/network/role', 'POST', { membership_id: id, role_name: role, permissions: perms }); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function leaveComm() {
+      try { const r = await api('/api/network/leave', 'POST', {}); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    load();
+  </script>
+</body>
+</html>

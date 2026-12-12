@@ -22,7 +22,7 @@ def test_main_menu_keyboard_has_all_required_buttons():
     labels = [btn.text for row in markup.inline_keyboard for btn in row]
     expected = [
         "Join Network",
-        "Campus Leadership",
+        "Your Network",
         "Find My College",
         "My Referrals",
         "My Community",
@@ -30,6 +30,7 @@ def test_main_menu_keyboard_has_all_required_buttons():
         "Guidelines & Policies",
         "My Profile",
         "Help & Support",
+        "Open Your Network WebApp",
     ]
     assert labels == expected
     assert len(MAIN_MENU_ITEMS) == 9

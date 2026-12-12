@@ -128,6 +128,7 @@ class Community(Base, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "communities"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    community_code: Mapped[Optional[str]] = mapped_column(String(32), unique=True, index=True, nullable=True)
     college_id: Mapped[str] = mapped_column(ForeignKey("colleges.id"), index=True, nullable=False)
     creator_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -141,6 +142,31 @@ class Community(Base, TimestampMixin, SoftDeleteMixin):
     show_member_count: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     activities: Mapped[str] = mapped_column(Text, default="", nullable=False)
     projects: Mapped[str] = mapped_column(Text, default="", nullable=False)
+
+
+class CommunityMembership(Base, TimestampMixin):
+    __tablename__ = "community_memberships"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    community_id: Mapped[str] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    role_name: Mapped[str] = mapped_column(String(64), default="Member", nullable=False)
+    permissions_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="PENDING", index=True, nullable=False)  # PENDING | APPROVED | REJECTED | DISMISSED
+    reviewed_by_user_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    joined_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (UniqueConstraint("community_id", "user_id", name="uq_comm_user_membership"),)
+
+
+class CommunityUpdate(Base, TimestampMixin):
+    __tablename__ = "community_updates"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    community_id: Mapped[str] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), index=True, nullable=False)
+    author_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class Branch(Base, TimestampMixin):

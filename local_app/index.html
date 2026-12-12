@@ -38,6 +38,7 @@
 
   <div class="bar">
     <button onclick="loadData()">Refresh All</button>
+    <button class="sec" onclick="doAction('run_15day_elimination', {})">Run 15-Day (&lt;30 Members) Elimination Check</button>
     <button class="sec" onclick="doAction('sync_github', {})">Sync Snapshot to Private GitHub Repo</button>
     <button class="sec" onclick="doAction('ping_logtst', {message: 'Master Super Admin Console heartbeat OK'})">Send @Logtst_bot Ping</button>
   </div>
@@ -375,16 +376,19 @@
         </tr>`).join('');
 
       document.getElementById('comms_tbl').innerHTML =
-        '<tr><th>Name</th><th>Platform</th><th>Members</th><th>Status</th><th>Invite Link</th><th>Created</th></tr>' +
+        '<tr><th>Unique ID</th><th>Name</th><th>Platform</th><th>Members</th><th>Age</th><th>Status</th><th>Invite Link</th><th>Actions</th></tr>' +
         d.communities.map(cm => `<tr>
-          <td><b>${cm.name}</b></td><td>${cm.platform}</td><td>${cm.member_count}</td>
+          <td><code>${cm.community_code}</code></td>
+          <td><b>${cm.name}</b></td><td>${cm.platform}</td>
+          <td><b>${cm.member_count} / 30</b> ${cm.at_risk ? '<span class="badge" style="background:#7f1d1d;">&lt;30</span>' : ''}</td>
+          <td>${cm.age_days}d</td>
           <td>
             <select onchange="doAction('update_community_status', {id:'${cm.id}', status:this.value})">
-              ${COMM_STATUSES.map(s => `<option value="${s}" ${cm.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${[...COMM_STATUSES, 'ELIMINATED'].map(s => `<option value="${s}" ${cm.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </td>
           <td>${cm.invite_link ? '<a href="'+cm.invite_link+'" target="_blank">Link</a>' : '-'}</td>
-          <td>${cm.created_at}</td>
+          <td><button class="danger" onclick="doAction('eliminate_community', {id:'${cm.id}'})">Eliminate &amp; Dismiss</button></td>
         </tr>`).join('');
 
       document.getElementById('refs_tbl').innerHTML =

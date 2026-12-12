@@ -27,6 +27,7 @@ from database.models.core import (
     Branch,
     College,
     Community,
+    CommunityMembership,
     Complaint,
     MemberSkill,
     Opportunity,
@@ -36,6 +37,11 @@ from database.models.core import (
 from services.colleges import normalize_college_name, refresh_college_cache
 from services.communities import approve_branch_and_community
 from services.github_sync import GitHubDataSync
+from services.network import (
+    eliminate_community_and_dismiss_members,
+    enforce_15_day_elimination_policy,
+    review_join_request,
+)
 from services.notifications import create_opportunity, notify_logtst_admin_bot, send_targeted_announcement
 from services.permissions import record_audit_log
 from services.referrals import review_referral
@@ -150,18 +156,35 @@ async def fetch_overview() -> dict:
         ).scalars().all()
         comm_map = {cm.id: cm for cm in comms_rows}
 
-        communities = [
-            {
-                "id": cm.id,
-                "name": cm.name,
-                "platform": cm.platform,
-                "invite_link": cm.invite_link,
-                "status": cm.status,
-                "member_count": cm.social_member_count,
-                "created_at": _fmt_dt(cm.created_at),
-            }
-            for cm in comms_rows
-        ]
+        mem_counts_rows = (
+            await session.execute(
+                select(CommunityMembership.community_id, func.count(CommunityMembership.id))
+                .where(CommunityMembership.status == "APPROVED")
+                .group_by(CommunityMembership.community_id)
+            )
+        ).all()
+        active_mem_map = {cid: cnt for cid, cnt in mem_counts_rows}
+
+        communities = []
+        now_utc = datetime.now(timezone.utc)
+        for cm in comms_rows:
+            c_at = cm.created_at.replace(tzinfo=timezone.utc) if cm.created_at and cm.created_at.tzinfo is None else cm.created_at
+            age_days = max(0, (now_utc - c_at).days) if c_at else 0
+            act_cnt = active_mem_map.get(cm.id, 0)
+            communities.append(
+                {
+                    "id": cm.id,
+                    "community_code": cm.community_code or "-",
+                    "name": cm.name,
+                    "platform": cm.platform,
+                    "invite_link": cm.invite_link,
+                    "status": cm.status,
+                    "member_count": act_cnt,
+                    "age_days": age_days,
+                    "at_risk": cm.status != "ELIMINATED" and act_cnt < 30,
+                    "created_at": _fmt_dt(cm.created_at),
+                }
+            )
 
         apps_rows = (
             await session.execute(select(Application).order_by(Application.created_at.desc()).limit(100))
@@ -298,6 +321,25 @@ async def handle_mutation(action: str, payload: dict) -> dict:
             await session.commit()
             await refresh_college_cache(session)
             return {"ok": True, "message": "College status updated"}
+
+        if action == "run_15day_elimination":
+            dismissed = await enforce_15_day_elimination_policy(session)
+            return {"ok": True, "message": f"15-day check complete: {len(dismissed)} member(s) dismissed from <30-member communities."}
+
+        if action == "eliminate_community":
+            cm = (await session.execute(select(Community).where(Community.id == payload["id"]))).scalar_one()
+            dismissed = await eliminate_community_and_dismiss_members(session, cm)
+            return {"ok": True, "message": f"Eliminated {cm.name} and dismissed {len(dismissed)} member(s)."}
+
+        if action == "review_community_request":
+            _, cm, _ = await review_join_request(
+                session,
+                actor_user=None,
+                membership_id=payload["membership_id"],
+                decision=payload["decision"],
+                is_super_admin=True,
+            )
+            return {"ok": True, "message": f"Updated join request in {cm.name}."}
 
         if action == "approve_application":
             await approve_branch_and_community(

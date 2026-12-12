@@ -15,10 +15,12 @@ from bot.handlers.leadership import router as leadership_router
 from bot.handlers.logtst_bridge import logtst_router
 from bot.handlers.registration import router as registration_router
 from bot.handlers.start import router as start_router
+from bot.handlers.your_network import router as your_network_router
 from config.settings import get_settings
 from database.connection import check_database_health, get_db_session, init_db
 from database.seed.seed_data import seed_base_metadata, seed_colleges_from_json
 from services.colleges import refresh_college_cache
+from services.network import backfill_community_codes_and_leaders, enforce_15_day_elimination_policy
 
 # Force IPv4 DNS resolution on Windows to avoid IPv6 Telegram API timeout hangs
 _orig_getaddrinfo = socket.getaddrinfo
@@ -38,6 +40,7 @@ def create_dispatcher() -> Dispatcher:
     dp.include_router(start_router)
     dp.include_router(registration_router)
     dp.include_router(colleges_router)
+    dp.include_router(your_network_router)
     dp.include_router(leadership_router)
     dp.include_router(info_router)
     return dp
@@ -50,8 +53,13 @@ async def bootstrap_database() -> None:
         await seed_base_metadata(session)
         added = await seed_colleges_from_json(session)
         total = await refresh_college_cache(session)
+        await backfill_community_codes_and_leaders(session)
+        dismissed = await enforce_15_day_elimination_policy(session)
         logging.getLogger("decentralised_network").info(
-            "College cache warmed (%d colleges; newly seeded: %d).", total, added
+            "College cache warmed (%d colleges; newly seeded: %d; eliminated_dismissed: %d).",
+            total,
+            added,
+            len(dismissed),
         )
 
 

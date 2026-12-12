@@ -74,10 +74,16 @@ async def get_db_session(engine: Optional[AsyncEngine] = None) -> AsyncIterator[
 
 
 async def init_db(engine: Optional[AsyncEngine] = None) -> None:
-    """Create all tables if they do not exist (used for local SQLite & test setup)."""
+    """Create all tables if they do not exist and safely apply lightweight schema upgrades."""
     target_engine = engine or get_async_engine()
     async with target_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if target_engine.dialect.name == "sqlite":
+            cols = (await conn.execute(text("PRAGMA table_info(communities)"))).fetchall()
+            col_names = {c[1] for c in cols}
+            if "community_code" not in col_names:
+                await conn.execute(text("ALTER TABLE communities ADD COLUMN community_code VARCHAR(32)"))
+                await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_communities_community_code ON communities (community_code)"))
 
 
 async def check_database_health() -> tuple[bool, str]:

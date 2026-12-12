@@ -59,6 +59,18 @@ class ProfileEditStates(StatesGroup):
     department = State()
 
 
+class NetworkStates(StatesGroup):
+    waiting_join_code = State()
+    create_name = State()
+    create_desc = State()
+    create_platform = State()
+    create_link = State()
+    create_activities = State()
+    update_title = State()
+    update_body = State()
+    custom_role_name = State()
+
+
 class AdminStates(StatesGroup):
     broadcast_audience = State()
     broadcast_title = State()

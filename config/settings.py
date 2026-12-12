@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Access Control & Contacts
     super_admin_ids_raw: str = Field(default="", alias="SUPER_ADMIN_IDS")
     network_manager_url: str = Field(default="https://t.me/dhruv2424", alias="NETWORK_MANAGER_URL")
+    webapp_url: str = Field(
+        default="https://pocomon9.github.io/decentralised-network-bot/",
+        alias="WEBAPP_URL",
+    )
 
     # App
     app_env: str = Field(default="development", alias="APP_ENV")

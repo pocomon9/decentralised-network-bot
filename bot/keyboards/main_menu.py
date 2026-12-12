@@ -1,10 +1,11 @@
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from config.settings import get_settings
 
 MAIN_MENU_ITEMS = [
     ("Join Network", "menu:join_network"),
-    ("Campus Leadership", "menu:campus_leadership"),
+    ("Your Network", "menu:your_network"),
     ("Find My College", "menu:find_college"),
     ("My Referrals", "menu:my_referrals"),
     ("My Community", "menu:my_community"),
@@ -21,6 +22,14 @@ def build_main_menu_keyboard() -> InlineKeyboardMarkup:
     for label, callback_data in MAIN_MENU_ITEMS:
         builder.button(text=label, callback_data=callback_data)
     builder.adjust(2)
+    webapp_url = (get_settings().webapp_url or "").strip()
+    if webapp_url.startswith("https://"):
+        builder.row(
+            InlineKeyboardButton(
+                text="Open Your Network WebApp",
+                web_app=WebAppInfo(url=webapp_url),
+            )
+        )
     return builder.as_markup()
 
 
