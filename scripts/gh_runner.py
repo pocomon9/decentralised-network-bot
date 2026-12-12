@@ -268,8 +268,10 @@ def main() -> int:
         while True:
             ret = bot_proc.poll()
             if ret is not None:
-                print(f"[gh_runner] bot.main exited unexpectedly with code {ret}.", flush=True)
-                break
+                print(f"[gh_runner] bot.main exited unexpectedly with code {ret}; restarting in 3s...", flush=True)
+                time.sleep(3)
+                bot_proc = subprocess.Popen([sys.executable, "-m", "bot.main"], cwd=str(ROOT_DIR))
+                continue
 
             now = time.monotonic()
             if _stop_requested:
