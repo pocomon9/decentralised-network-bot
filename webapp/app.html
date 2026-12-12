@@ -437,14 +437,24 @@
       let hackHtml = '';
       if (h) {
         const my = h.my_participation;
+        const h1Link = 'https://t.me/DecentralisedCommunity_Bot?start=hakathon1';
         const lockNote = !h.is_community_member
           ? `<div class="pill warn" style="margin-bottom:8px;">Community Members Only — Join or create a community in Your Network first</div>`
           : '';
+        const votersHtml = (my && my.voters && my.voters.length)
+          ? `<div style="margin-top:8px;">${my.voters.map((v, i) => `<div class="list-item"><span><b>${i + 1}. ${v.name}</b> <span class="muted">(${v.member_id})</span></span><span class="muted">${v.entered_at}</span></div>`).join('')}</div>`
+          : '<div class="muted" style="margin-top:6px;">No entries yet — share your Giftcard site &amp; direct link!</div>';
+
         hackHtml = `
           <div class="card" style="border-color:var(--accent-border);">
-            <div class="card-hdr"><h3 class="card-title">🎄 ${h.title}</h3><span class="pill accent">Live Hackathon</span></div>
+            <div class="card-hdr"><h3 class="card-title">🎄 Hackathon 1: ${h.title}</h3><span class="pill accent">LIVE</span></div>
+            <div class="muted" style="margin-bottom:8px;">📅 <b>Winner Decided:</b> ${h.winner_date || 'January 10, 2027'}</div>
             ${lockNote}
-            <p class="muted" style="margin:0 0 10px;">Build a Christmas / New Year Giftcard website (GitHub Pages or anywhere), share it as a festive giftcard, and convince visitors to open <b>@DecentralisedCommunity_Bot</b> (<code>/hakathon</code>) and enter your <b>Unique Hackathon ID</b>.</p>
+            <p class="muted" style="margin:0 0 10px;">Build a Christmas / New Year Giftcard website (GitHub Pages or anywhere), share it as a festive giftcard, and include the direct bot link so visitors enter your <b>Unique Hackathon ID</b>.</p>
+            <div class="row" style="justify-content:space-between;margin-bottom:10px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+              <span class="muted" style="font-size:11.5px;word-break:break-all;"><code>/hakathon1</code> link for your website</span>
+              <span class="code-btn" onclick="copyText('${h1Link}','Copied Hackathon 1 link!')">Copy Bot Link</span>
+            </div>
             ${h.is_community_member ? `
               <div style="margin-bottom:12px;">
                 <label>Enter Someone's Unique Hackathon ID</label>
@@ -455,13 +465,14 @@
               </div>
               <div style="padding-top:10px;border-top:1px solid var(--border);">
                 ${my
-                  ? `<div class="row" style="justify-content:space-between;margin-bottom:8px;"><span>Your Hackathon ID: <span class="code-btn" onclick="copyText('${my.hackathon_code}','Copied ${my.hackathon_code}')">${my.hackathon_code} • Copy</span></span><span class="pill accent">Score: ${my.score}</span></div>`
+                  ? `<div class="row" style="justify-content:space-between;margin-bottom:8px;"><span>Your ID: <span class="code-btn" onclick="copyText('${my.hackathon_code}','Copied ${my.hackathon_code}')">${my.hackathon_code} • Copy</span></span><span class="pill accent">${my.score} entered</span></div>`
                   : `<button class="primary" style="margin-bottom:8px;" onclick="participateHackathon()">Participate &amp; Get Unique Hackathon ID</button>`}
                 <label>Your Giftcard Website URL</label>
                 <div class="row">
                   <input id="hack_site_url" value="${my?.website_url || ''}" placeholder="https://username.github.io/giftcard" style="margin:0;" />
                   <button class="primary sm" onclick="participateHackathon()">Save URL</button>
                 </div>
+                ${my ? `<details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;font-weight:700;color:var(--text);">👥 People Who Entered Your ID (${my.score})</summary>${votersHtml}</details>` : ''}
               </div>
             ` : ''}
             <details style="margin-top:12px;">
@@ -477,7 +488,13 @@
                 <div class="muted" style="font-weight:700;color:var(--text);margin-bottom:6px;">Leaderboard (Top Participants)</div>
                 ${h.leaderboard.slice(0, 8).map((p, idx) => `<div class="list-item"><div><b>#${idx + 1} ${p.name}</b> <span class="muted">(${p.community_name})</span></div><span class="pill accent">${p.score} pts</span></div>`).join('')}
               </div>` : ''}
-          </div>`;
+          </div>
+          ${h.hackathon_2 ? `
+          <div class="card">
+            <div class="card-hdr"><h3 class="card-title">💻 Hackathon 2: ${h.hackathon_2.title}</h3><span class="pill warn">${h.hackathon_2.status}</span></div>
+            <p class="muted" style="margin:0 0 8px;">${h.hackathon_2.description}</p>
+            <button class="sec sm" onclick="openExternal('${h.hackathon_2.repo_url}')">View Public Repo</button>
+          </div>` : ''}`;
       }
       const oppsHtml = opps.length
         ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill accent">${o.status}</span></div><div class="muted" style="font-weight:600;color:var(--accent);">${o.category}</div><p class="muted" style="margin:6px 0 10px;">${o.description}</p>${o.registration_info ? `<div class="muted" style="margin-bottom:10px;color:var(--text);">${o.registration_info}</div>` : ''}<button class="primary sm" onclick="registerOpp('${o.id}')">Register Interest</button></div>`).join('')

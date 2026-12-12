@@ -219,6 +219,13 @@ async def test_hackathon_community_only_and_unique_id_entries(net_session):
     updated, _ = await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)
     assert updated.score == 1
 
+    from services.hackathon import get_hackathon_overview
+    ov = await get_hackathon_overview(net_session, leader)
+    assert ov["my_participation"]["score"] == 1
+    assert len(ov["my_participation"]["voters"]) == 1
+    assert ov["my_participation"]["voters"][0]["name"] == "Member"
+    assert ov["hackathon_2"]["status"] == "STARTING SOON"
+
     # Duplicate entry blocked
     with pytest.raises(ValueError, match="already"):
         await submit_hackathon_code_entry(net_session, voter_user=member, hackathon_code=part.hackathon_code)

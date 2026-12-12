@@ -12,6 +12,9 @@ from database.models.core import Community, HackathonParticipant, HackathonVote,
 from services.network import get_user_active_membership
 
 HACKATHON_TITLE = "Christmas & New Year Giftcard Networking Hackathon"
+HACKATHON_1_DEADLINE = "January 10, 2027"
+HACKATHON_2_TITLE = "Open-Source Weekend Fest"
+HACKATHON_2_STATUS = "STARTING SOON"
 
 HACKATHON_REWARDS_TEXT = (
     "🏆 <b>Current Hackathon Rewards &amp; Perks</b>\n\n"
@@ -137,12 +140,30 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
     is_member = False
     my_part = None
     has_voted = False
+    my_voters: list[dict[str, str]] = []
     if user:
         is_member = (await get_user_active_membership(session, user.id)) is not None
         my_part = await get_hackathon_participant(session, user.id)
         has_voted = (
             await session.execute(select(HackathonVote.id).where(HackathonVote.voter_user_id == user.id))
         ).scalar_one_or_none() is not None
+        if my_part:
+            v_rows = (
+                await session.execute(
+                    select(HackathonVote, User)
+                    .join(User, User.id == HackathonVote.voter_user_id)
+                    .where(HackathonVote.participant_id == my_part.id)
+                    .order_by(HackathonVote.created_at.desc())
+                )
+            ).all()
+            my_voters = [
+                {
+                    "name": vu.full_name,
+                    "member_id": vu.member_id,
+                    "entered_at": hv.created_at.strftime("%Y-%m-%d %H:%M") if hv.created_at else "",
+                }
+                for hv, vu in v_rows
+            ]
 
     rows = (
         await session.execute(
@@ -167,6 +188,13 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
     ]
     return {
         "title": HACKATHON_TITLE,
+        "winner_date": HACKATHON_1_DEADLINE,
+        "hackathon_2": {
+            "title": HACKATHON_2_TITLE,
+            "status": HACKATHON_2_STATUS,
+            "description": "Contribute PRs to Decentralised Network's public repo or partner student repos to earn verified Contributor badges and paid bounty eligibility.",
+            "repo_url": "https://github.com/pocomon9/decentralised-network-bot",
+        },
         "is_community_member": is_member,
         "has_voted": has_voted,
         "my_participation": (
@@ -174,6 +202,7 @@ async def get_hackathon_overview(session: AsyncSession, user: Optional[User] = N
                 "hackathon_code": my_part.hackathon_code,
                 "website_url": my_part.website_url,
                 "score": my_part.score,
+                "voters": my_voters,
             }
             if my_part
             else None
