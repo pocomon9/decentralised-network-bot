@@ -147,3 +147,43 @@ async def test_15_day_under_30_members_elimination_policy(net_session):
         net_session, user=u2, college=c1, name="Combined Guild", description="Merged", platform="Telegram", invite_link=""
     )
     assert new_comm.status == "CONFIRMED"
+
+
+@pytest.mark.asyncio
+async def test_webapp_api_me_and_cors(monkeypatch, tmp_path):
+    import hashlib, hmac, json, urllib.parse
+    from aiohttp.test_utils import TestClient, TestServer
+    from config.settings import get_settings
+    from webapp.server import create_webapp
+    import database.connection as db_conn
+
+    db_file = tmp_path / "test_webapp.db"
+    monkeypatch.setenv("BOT_TOKEN", "123456:TEST_TOKEN")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{db_file.as_posix()}")
+    db_conn._async_engine = None
+    db_conn._session_factory = None
+    get_settings.cache_clear()
+    await db_conn.init_db()
+    async with db_conn.get_db_session() as s:
+        c = await _college(s, "WebApp Test University")
+        u = await _user(s, 9123456, "WebApp Tester", c)
+
+    params = {"auth_date": "1797000000", "user": json.dumps({"id": 9123456, "first_name": "WebApp"})}
+    dcs = "\n".join(f"{k}={v}" for k, v in sorted(params.items()))
+    sec = hmac.new(b"WebAppData", b"123456:TEST_TOKEN", hashlib.sha256).digest()
+    h = hmac.new(sec, dcs.encode(), hashlib.sha256).hexdigest()
+    init_data = urllib.parse.urlencode({**params, "hash": h})
+
+    async with TestClient(TestServer(create_webapp())) as client:
+        resp = await client.get("/api/me", headers={"X-Telegram-Init-Data": init_data})
+        assert resp.status == 200
+        assert resp.headers.get("Access-Control-Allow-Origin") == "*"
+        data = await resp.json()
+        assert data["registered"] is True
+        assert data["user"]["member_id"] == u.member_id
+
+    if db_conn._async_engine is not None:
+        await db_conn._async_engine.dispose()
+    db_conn._async_engine = None
+    db_conn._session_factory = None
+    get_settings.cache_clear()

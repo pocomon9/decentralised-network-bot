@@ -77,6 +77,8 @@ async def cors_middleware(request: web.Request, handler):
             resp = await handler(request)
         except web.HTTPException as exc:
             resp = exc
+        except Exception as exc:
+            resp = web.json_response({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, status=500)
     resp.headers["Access-Control-Allow-Origin"] = "*"
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Telegram-Init-Data"
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
@@ -148,7 +150,7 @@ async def handle_me(request: web.Request) -> web.Response:
                     "referral_code": dash["referral_code"],
                     "referral_link": dash["referral_link"],
                     "ref_colleges": dash["distinct_colleges"],
-                    "ref_total": dash["total_referrals"],
+                    "ref_total": dash.get("total_invited", 0),
                 },
                 "network": snap,
                 "permissions": role_info,

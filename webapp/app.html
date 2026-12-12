@@ -4,170 +4,177 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Decentralised Network</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
   <style>
     :root {
-      --bg: #050d0a;
-      --bg2: #0a1913;
-      --card: rgba(16, 36, 27, 0.88);
-      --card-solid: #0f241b;
-      --border: rgba(52, 211, 153, 0.16);
-      --accent: #10b981;
-      --accent-bright: #34d399;
-      --text: #f0fdf4;
-      --muted: #9ca3af;
-      --sub: #a7f3d0;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 16px;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #0d2b1f 0%, var(--bg) 55%);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      padding: 14px 14px 86px;
+      padding: 0 0 76px;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding: 4px 2px;
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #022c22;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #0f172a; color: #ffffff;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px; letter-spacing: 0.4px;
     }
-    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-    .brand-sub { font-size: 11px; color: var(--sub); opacity: 0.85; }
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 14px 0; }
+
     .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(16, 185, 129, 0.14); color: var(--accent-bright);
-      border: 1px solid rgba(52, 211, 153, 0.25);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
     }
-    .pill.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
-    .pill.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
 
     .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow);
     }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
-    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
-    .sub { color: var(--sub); font-size: 12.5px; line-height: 1.45; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0;
+    }
+    .meta-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
+    .meta-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; }
+    .meta-val { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 2px; word-break: break-word; }
 
-    .hero {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(6, 78, 59, 0.35));
-      border: 1px solid rgba(52, 211, 153, 0.32);
-    }
-    .progress-wrap {
-      background: rgba(0, 0, 0, 0.35); border-radius: 999px; height: 8px; overflow: hidden; margin: 8px 0 4px;
-    }
-    .progress-bar {
-      height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.35s ease;
-    }
+    .progress-wrap { background: var(--surface-2); border-radius: 999px; height: 7px; overflow: hidden; margin: 8px 0 6px; }
+    .progress-bar { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
 
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; background: rgba(5, 13, 10, 0.8); color: var(--text);
-      border: 1px solid var(--border); border-radius: 11px;
-      padding: 11px 12px; margin-bottom: 9px; font-size: 14px; font-family: inherit;
-      outline: none; transition: border-color 0.2s;
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px; font-size: 13.5px; font-family: inherit;
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent-bright); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+    }
     textarea { min-height: 76px; resize: vertical; }
 
     button {
-      width: 100%; padding: 11px 14px; border-radius: 11px; border: 0;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22; font-weight: 700; font-size: 14px; cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
+      width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #0f172a;
+      background: #0f172a; color: #ffffff; font-weight: 600; font-size: 13.5px; cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
     }
-    button:active { transform: scale(0.98); }
-    button.sec { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    button.sm { padding: 7px 11px; font-size: 12px; width: auto; }
+    button:hover { background: #1e293b; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    button.sec { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    button.sec:hover { background: var(--surface-2); }
+    button.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    button.sm { padding: 7px 12px; font-size: 12px; width: auto; }
     .row { display: flex; gap: 8px; align-items: center; }
 
     .list-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 11px 0; border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
     .avatar {
-      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-      background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.3);
-      display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--accent-bright);
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--text);
     }
-    .code-box {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(0, 0, 0, 0.38); border: 1px dashed rgba(52, 211, 153, 0.4);
-      padding: 5px 10px; border-radius: 9px; font-family: ui-monospace, monospace;
-      font-size: 13px; font-weight: 700; color: var(--accent-bright); cursor: pointer;
+    .code-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 6px; font-family: ui-monospace, monospace;
+      font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer;
     }
 
     .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(7, 17, 13, 0.94); backdrop-filter: blur(16px);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+      display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     }
     .nav-btn {
       flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
       color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
-      padding: 4px 2px; border-radius: 10px;
+      padding: 5px 4px; border-radius: 8px;
     }
-    .nav-btn.active { color: var(--accent-bright); }
-    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .nav-btn svg { width: 18px; height: 18px; }
 
     .shimmer {
-      height: 84px; border-radius: var(--radius); margin-bottom: 12px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      height: 88px; border-radius: var(--radius); margin-bottom: 12px; border: 1px solid var(--border);
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
       background-size: 200% 100%; animation: sh 1.2s infinite;
     }
     @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     #toast {
-      position: fixed; top: 14px; left: 14px; right: 14px;
-      background: #059669; color: #fff; padding: 11px 14px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); display: none; z-index: 100;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      max-width: 92vw; background: #0f172a; color: #ffffff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); display: none; z-index: 100;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-logo">DN</div>
+      <div class="brand-mark">DN</div>
       <div>
         <div class="brand-title">Decentralised Network</div>
-        <div class="brand-sub">Campus Communities &amp; Opportunities</div>
+        <div class="brand-sub">Global Student Community Platform</div>
       </div>
     </div>
-    <span id="member_badge" class="pill">Syncing...</span>
-  </div>
+    <span id="member_badge" class="pill">Loading</span>
+  </header>
 
-  <div id="view_network">
-    <div class="shimmer"></div>
-    <div class="shimmer" style="height:140px;"></div>
-  </div>
-  <div id="view_opps" style="display:none;"></div>
-  <div id="view_colleges" style="display:none;"></div>
-  <div id="view_profile" style="display:none;"></div>
+  <main class="container">
+    <div id="view_network">
+      <div class="shimmer"></div>
+      <div class="shimmer" style="height:150px;"></div>
+    </div>
+    <div id="view_opps" style="display:none;"></div>
+    <div id="view_colleges" style="display:none;"></div>
+    <div id="view_profile" style="display:none;"></div>
+  </main>
 
   <nav class="nav">
     <div class="nav-btn active" onclick="switchTab('network', this)">
@@ -175,7 +182,7 @@
       <span>Your Network</span>
     </div>
     <div class="nav-btn" onclick="switchTab('opps', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
       <span>Opportunities</span>
     </div>
     <div class="nav-btn" onclick="switchTab('colleges', this)">
@@ -197,7 +204,6 @@
     const INIT_DATA = tg?.initData || new URLSearchParams(window.location.hash.replace(/^#/, '')).get('initData') || '';
     const QS_TG = new URLSearchParams(window.location.search).get('tg_id') || '';
     let API_BASE = '';
-    let STATE = null;
 
     function haptic(type='light') {
       try { tg?.HapticFeedback?.impactOccurred(type); } catch {}
@@ -205,13 +211,13 @@
 
     function toast(msg, err=false) {
       const el = document.getElementById('toast');
-      el.style.background = err ? '#dc2626' : '#059669';
+      el.style.background = err ? '#dc2626' : '#0f172a';
       el.textContent = msg;
       el.style.display = 'block';
       setTimeout(() => el.style.display = 'none', 3200);
     }
 
-    function copyText(txt, label='Copied!') {
+    function copyText(txt, label='Copied to clipboard') {
       navigator.clipboard?.writeText(txt);
       haptic('medium');
       toast(label);
@@ -261,35 +267,35 @@
         body: body ? JSON.stringify(body) : null,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
       return data;
     }
 
     async function load() {
       try {
         const d = await api('/api/me');
-        STATE = d;
         if (!d.registered) {
-          document.getElementById('member_badge').textContent = 'Guest';
+          document.getElementById('member_badge').textContent = 'Unregistered';
           document.getElementById('view_network').innerHTML = `
-            <div class="card hero">
-              <h3 class="card-title">Complete Registration First</h3>
-              <p class="sub" style="margin-top:6px;">Open the bot and tap <b>Join Network</b> to register your student profile, then reopen this WebApp.</p>
+            <div class="card">
+              <h3 class="card-title">Complete Registration in Bot</h3>
+              <p class="muted" style="margin-top:6px;">Open <b>@DecentralisedCommunity_Bot</b> and tap <b>Join Network</b> to create your student profile, then reopen this WebApp.</p>
             </div>`;
           return;
         }
         document.getElementById('member_badge').textContent = d.user.member_id;
+        document.getElementById('member_badge').classList.add('accent');
         renderNetwork(d);
         renderOpps(d.opportunities || []);
         renderCollegesUI();
         renderProfile(d.user);
       } catch (e) {
-        document.getElementById('member_badge').textContent = 'Reconnecting';
+        document.getElementById('member_badge').textContent = 'Offline';
         document.getElementById('view_network').innerHTML = `
           <div class="card">
-            <div class="card-hdr"><h3 class="card-title">Connection Status</h3><span class="pill warn">Retry</span></div>
+            <div class="card-hdr"><h3 class="card-title">Connection Issue</h3><span class="pill warn">Retry</span></div>
             <p class="muted">${e.message}</p>
-            <button onclick="API_BASE='';load()">Retry Now</button>
+            <button class="sec" onclick="API_BASE='';load()">Retry Connection</button>
           </div>`;
       }
     }
@@ -298,25 +304,31 @@
       const el = document.getElementById('view_network');
       if (!d.network) {
         const pend = d.pending_request
-          ? `<div class="card hero"><div class="card-hdr"><h3 class="card-title">Pending Request</h3><span class="pill warn">WAITING</span></div><p class="sub">Waiting for leader approval to join <b>${d.pending_request.community_name}</b> (<code>${d.pending_request.community_code}</code>).</p></div>`
+          ? `<div class="card" style="border-color:var(--warn-border);background:var(--warn-bg);"><div class="card-hdr"><h3 class="card-title">Pending Approval</h3><span class="pill warn">WAITING</span></div><p class="muted" style="color:var(--warn-text);margin:0;">Waiting for leader approval to join <b>${d.pending_request.community_name}</b> (<code>${d.pending_request.community_code}</code>).</p></div>`
           : '';
         el.innerHTML = pend + `
-          <div class="card hero">
-            <h3 class="card-title">🌐 Your Network Rules</h3>
-            <p class="sub" style="margin:6px 0 0;">• <b>1 User = 1 Community</b><br>• Anyone can form a community (multiple per campus allowed)<br>• Communities ≥ 15 days old with &lt; 30 members are eliminated &amp; members combine</p>
+          <div class="card">
+            <div class="card-hdr"><h3 class="card-title">Network Governance</h3><span class="pill accent">Guidelines</span></div>
+            <p class="muted" style="margin:0;">• <b>One User, One Community:</b> Each member belongs to one community at a time.<br>• <b>Open Campus Creation:</b> Anyone can form a community; multiple communities per campus are allowed.<br>• <b>15-Day Growth Policy:</b> Communities ≥ 15 days old with fewer than 30 members are eliminated and members merge into another community.</p>
           </div>
           <div class="card">
-            <div class="card-hdr"><h3 class="card-title">🔑 Join Community</h3><span class="pill">By Unique ID</span></div>
-            <input id="join_code" placeholder="Enter Unique Community ID (e.g. DN-COM-1042)" />
-            <button onclick="joinComm()">Send Join Request</button>
+            <div class="card-hdr"><h3 class="card-title">Join Existing Community</h3><span class="pill">Unique ID</span></div>
+            <label for="join_code">Community Unique ID</label>
+            <input id="join_code" placeholder="e.g. DN-COM-1042" />
+            <button class="primary" onclick="joinComm()">Request to Join</button>
           </div>
           <div class="card">
-            <div class="card-hdr"><h3 class="card-title">🚀 Create Community</h3><span class="pill">Open Campus</span></div>
-            <input id="c_name" placeholder="Community Name" />
-            <textarea id="c_desc" placeholder="What is your community building?"></textarea>
+            <div class="card-hdr"><h3 class="card-title">Create New Community</h3><span class="pill">Founder</span></div>
+            <label for="c_name">Community Name</label>
+            <input id="c_name" placeholder="Official community name" />
+            <label for="c_desc">Description</label>
+            <textarea id="c_desc" placeholder="Mission, focus areas, and student goals"></textarea>
+            <label for="c_plat">Primary Platform</label>
             <select id="c_plat"><option>Telegram</option><option>WhatsApp</option><option>Discord</option></select>
-            <input id="c_link" placeholder="Group Invite Link (optional)" />
-            <input id="c_act" placeholder="Focus / Activities (Hackathons, Web3, AI/ML)" />
+            <label for="c_link">Invite Link (Optional)</label>
+            <input id="c_link" placeholder="https://..." />
+            <label for="c_act">Planned Activities</label>
+            <input id="c_act" placeholder="Hackathons, Web3, AI/ML, Workshops" />
             <button onclick="createComm()">Create Community</button>
           </div>`;
         return;
@@ -325,59 +337,63 @@
       const n = d.network, p = d.permissions;
       const pct = Math.min(100, Math.round((n.member_count / 30) * 100));
       let html = `
-        <div class="card hero">
+        <div class="card">
           <div class="card-hdr">
             <h3 class="card-title">${n.name}</h3>
-            <span class="code-box" onclick="copyText('${n.community_code}','Copied ID ${n.community_code}!')">${n.community_code} 📋</span>
+            <span class="code-btn" onclick="copyText('${n.community_code}','Copied ${n.community_code}')">${n.community_code} • Copy</span>
           </div>
-          <div class="sub">👑 Leader: <b>${n.leader_name}</b> • 🏷 Role: <b>${p.my_role}</b></div>
-          <div class="muted" style="margin-top:3px;">🏫 ${n.college_name}</div>
+          <div class="meta-grid">
+            <div class="meta-box"><div class="meta-lbl">Leader</div><div class="meta-val">${n.leader_name}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Your Role</div><div class="meta-val">${p.my_role}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Campus</div><div class="meta-val">${n.college_name}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Age</div><div class="meta-val">${n.age_days} days</div></div>
+          </div>
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
           <div class="row" style="justify-content:space-between;">
-            <span class="muted">👥 <b>${n.member_count} / 30</b> members</span>
-            <span class="pill ${n.at_risk ? 'warn' : ''}">${n.at_risk ? `${n.days_left}d left for 30+` : 'Verified 30+'}</span>
+            <span class="muted"><b>${n.member_count} / 30</b> active members</span>
+            <span class="pill ${n.at_risk ? 'warn' : 'accent'}">${n.at_risk ? `${n.days_left}d left for 30+` : 'Verified 30+'}</span>
           </div>
-          ${!p.is_leader ? `<button class="danger" style="margin-top:10px;" onclick="leaveComm()">Leave Community</button>` : ''}
+          ${!p.is_leader ? `<button class="danger" style="margin-top:12px;" onclick="leaveComm()">Leave Community</button>` : ''}
         </div>
 
         <div class="card">
-          <div class="card-hdr"><h3 class="card-title">📢 Latest Updates</h3><span class="pill">${n.updates.length}</span></div>
-          ${p.can_post ? `<input id="u_title" placeholder="Update Title" /><textarea id="u_body" placeholder="Write an update for your community..."></textarea><button style="margin-bottom:10px;" onclick="postUpd()">Post Latest Update</button>` : ''}
+          <div class="card-hdr"><h3 class="card-title">Latest Updates</h3><span class="pill">${n.updates.length}</span></div>
+          ${p.can_post ? `<input id="u_title" placeholder="Announcement title" /><textarea id="u_body" placeholder="Write a message for your community..."></textarea><button class="primary" style="margin-bottom:12px;" onclick="postUpd()">Publish Update</button>` : ''}
           ${n.updates.length ? n.updates.map(u => `
             <div class="list-item" style="display:block;">
               <div class="row" style="justify-content:space-between;"><b>${u.title}</b><span class="muted">${u.created_at}</span></div>
-              <div style="font-size:13.5px;margin:4px 0;">${u.body}</div>
-              <div class="muted">— ${u.author_name}</div>
-            </div>`).join('') : '<p class="muted">No updates posted yet.</p>'}
+              <div style="font-size:13.5px;margin:4px 0;color:var(--text);">${u.body}</div>
+              <div class="muted">Posted by ${u.author_name}</div>
+            </div>`).join('') : '<p class="muted" style="margin:0;">No updates published yet.</p>'}
         </div>`;
 
       if (p.can_approve && n.pending_requests.length) {
-        html += `<div class="card"><div class="card-hdr"><h3 class="card-title">📥 Join Requests</h3><span class="pill warn">${n.pending_requests.length}</span></div>` +
+        html += `<div class="card"><div class="card-hdr"><h3 class="card-title">Pending Join Requests</h3><span class="pill warn">${n.pending_requests.length}</span></div>` +
           n.pending_requests.map(r => `
             <div class="list-item" style="display:block;">
               <div><b>${r.full_name}</b> <span class="muted">(${r.member_id} • ${r.telegram_username})</span></div>
               <div class="row" style="margin-top:8px;">
-                <button onclick="revReq('${r.membership_id}','APPROVED')">Accept</button>
-                <button class="danger" onclick="revReq('${r.membership_id}','REJECTED')">Reject</button>
+                <button class="primary" onclick="revReq('${r.membership_id}','APPROVED')">Approve</button>
+                <button class="danger" onclick="revReq('${r.membership_id}','REJECTED')">Decline</button>
               </div>
             </div>`).join('') + `</div>`;
       }
 
-      html += `<div class="card"><div class="card-hdr"><h3 class="card-title">👥 Members &amp; Leader</h3><span class="pill">${n.member_count}</span></div>` +
+      html += `<div class="card"><div class="card-hdr"><h3 class="card-title">Members &amp; Roles</h3><span class="pill">${n.member_count}</span></div>` +
         n.members.map(m => {
           const initials = (m.full_name || 'DN').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
           return `<div class="list-item" style="display:block;">
             <div class="row">
               <div class="avatar">${initials}</div>
               <div style="flex:1;">
-                <div>${m.is_leader ? '👑 ' : ''}<b>${m.full_name}</b></div>
+                <div style="font-size:13.5px;"><b>${m.full_name}</b> ${m.is_leader ? '<span class="pill accent">Leader</span>' : ''}</div>
                 <div class="muted">${m.role_name}${m.permissions?.length && !m.is_leader ? ' • ' + m.permissions.join(', ') : ''}</div>
               </div>
             </div>
             ${(p.can_roles || p.is_leader) && !m.is_leader ? `
               <div class="row" style="margin-top:8px;">
                 <select id="role_${m.membership_id}" style="margin:0;">${d.roles_catalog.filter(r=>r!=='Community Leader').map(r=>`<option ${m.role_name===r?'selected':''}>${r}</option>`).join('')}</select>
-                <button class="sec sm" onclick="setRole('${m.membership_id}')">Assign</button>
+                <button class="sec sm" onclick="setRole('${m.membership_id}')">Assign Role</button>
               </div>` : ''}
           </div>`;
         }).join('') + `</div>`;
@@ -386,16 +402,16 @@
 
     function renderOpps(opps) {
       document.getElementById('view_opps').innerHTML = opps.length
-        ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill">${o.status}</span></div><div class="sub">${o.category}</div><p class="muted" style="margin:6px 0 0;">${o.description}</p>${o.registration_info ? `<div class="sub" style="margin-top:6px;">${o.registration_info}</div>` : ''}</div>`).join('')
-        : '<div class="card"><p class="muted">No opportunities published yet.</p></div>';
+        ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill accent">${o.status}</span></div><div class="muted" style="font-weight:600;color:var(--accent);">${o.category}</div><p class="muted" style="margin:6px 0 0;">${o.description}</p>${o.registration_info ? `<div class="muted" style="margin-top:6px;color:var(--text);">${o.registration_info}</div>` : ''}</div>`).join('')
+        : '<div class="card"><p class="muted" style="margin:0;">No active opportunities at the moment.</p></div>';
     }
 
     function renderCollegesUI() {
       document.getElementById('view_colleges').innerHTML = `
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:8px;">🏫 Global College Directory</h3>
-          <input id="col_q" placeholder="Search college name, city, or alias..." oninput="searchCollegesLive()" />
-          <div id="col_results" class="muted">Type at least 2 characters to search 5,400+ colleges...</div>
+          <div class="card-hdr"><h3 class="card-title">Global College Directory</h3><span class="pill">5,400+</span></div>
+          <input id="col_q" placeholder="Search institution name, city, or alias..." oninput="searchCollegesLive()" />
+          <div id="col_results" class="muted">Enter at least 2 characters to search.</div>
         </div>`;
     }
 
@@ -403,13 +419,13 @@
     function searchCollegesLive() {
       clearTimeout(colTimer);
       const q = document.getElementById('col_q').value.trim();
-      if (q.length < 2) { document.getElementById('col_results').innerHTML = 'Type at least 2 characters...'; return; }
+      if (q.length < 2) { document.getElementById('col_results').innerHTML = 'Enter at least 2 characters to search.'; return; }
       colTimer = setTimeout(async () => {
         try {
           const r = await api('/api/colleges?q=' + encodeURIComponent(q));
           document.getElementById('col_results').innerHTML = r.colleges.length
             ? r.colleges.map(c => `<div class="list-item" style="display:block;"><b>${c.name}</b><div class="muted">${c.city}, ${c.state}, ${c.country}</div></div>`).join('')
-            : 'No matching colleges found.';
+            : 'No matching institutions found.';
         } catch (e) { document.getElementById('col_results').textContent = e.message; }
       }, 250);
     }
@@ -419,16 +435,20 @@
       const waMsg = `Hey! We're building *Decentralised Network* — the biggest connection with the biggest decentralised network of student communities, earning opportunities, hackathons & bounties!\n\nJoin here: ${u.referral_link}\nReferral Code: ${u.referral_code}`;
       const waUrl = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
       document.getElementById('view_profile').innerHTML = `
-        <div class="card hero">
-          <div class="card-hdr"><h3 class="card-title">${u.full_name}</h3><span class="pill">${u.role}</span></div>
-          <div class="sub">🆔 Member ID: <b>${u.member_id}</b></div>
-          <div class="muted" style="margin-top:4px;">🏫 ${u.college}<br>📍 ${u.location}<br>🎓 ${u.course} • ${u.department}</div>
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">${u.full_name}</h3><span class="pill accent">${u.role}</span></div>
+          <div class="meta-grid">
+            <div class="meta-box"><div class="meta-lbl">Member ID</div><div class="meta-val">${u.member_id}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Department</div><div class="meta-val">${u.department}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Institution</div><div class="meta-val">${u.college}</div></div>
+            <div class="meta-box"><div class="meta-lbl">Location</div><div class="meta-val">${u.location}</div></div>
+          </div>
         </div>
         <div class="card">
-          <div class="card-hdr"><h3 class="card-title">🤝 Referrals &amp; Earning Network</h3><span class="code-box" onclick="copyText('${u.referral_code}','Copied Referral Code!')">${u.referral_code} 📋</span></div>
+          <div class="card-hdr"><h3 class="card-title">Referrals &amp; Earning Network</h3><span class="code-btn" onclick="copyText('${u.referral_code}','Copied referral code')">${u.referral_code} • Copy</span></div>
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
-          <div class="muted" style="margin-bottom:10px;"><b>${u.ref_colleges} / 3</b> distinct colleges (${u.ref_total} total referrals)</div>
-          <button onclick="window.open('${waUrl}','_blank')">Share on WhatsApp</button>
+          <div class="muted" style="margin-bottom:12px;"><b>${u.ref_colleges} / 3</b> distinct colleges • ${u.ref_total} total referrals</div>
+          <button class="primary" onclick="window.open('${waUrl}','_blank')">Share Invite on WhatsApp</button>
         </div>`;
     }
 
