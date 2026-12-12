@@ -6,42 +6,462 @@
   <title>Decentralised Network</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #07140e; color: #ecfdf5; font-family: system-ui, sans-serif; overflow: hidden; }
-    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-    #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
-    .spinner { width: 34px; height: 34px; border: 3px solid #1e4d34; border-top-color: #22c55e; border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 12px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    :root {
+      --bg: #050d0a;
+      --bg2: #0a1913;
+      --card: rgba(16, 36, 27, 0.88);
+      --card-solid: #0f241b;
+      --border: rgba(52, 211, 153, 0.16);
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --text: #f0fdf4;
+      --muted: #9ca3af;
+      --sub: #a7f3d0;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0d2b1f 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px 14px 86px;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #022c22;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; color: var(--sub); opacity: 0.85; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.14); color: var(--accent-bright);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .pill.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+    .pill.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .sub { color: var(--sub); font-size: 12.5px; line-height: 1.45; }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(6, 78, 59, 0.35));
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    .progress-wrap {
+      background: rgba(0, 0, 0, 0.35); border-radius: 999px; height: 8px; overflow: hidden; margin: 8px 0 4px;
+    }
+    .progress-bar {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    input, select, textarea {
+      width: 100%; background: rgba(5, 13, 10, 0.8); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 12px; margin-bottom: 9px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-bright); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    button {
+      width: 100%; padding: 11px 14px; border-radius: 11px; border: 0;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    button.sec { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    button.sm { padding: 7px 11px; font-size: 12px; width: auto; }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.3);
+      display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--accent-bright);
+    }
+    .code-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0, 0, 0, 0.38); border: 1px dashed rgba(52, 211, 153, 0.4);
+      padding: 5px 10px; border-radius: 9px; font-family: ui-monospace, monospace;
+      font-size: 13px; font-weight: 700; color: var(--accent-bright); cursor: pointer;
+    }
+
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(7, 17, 13, 0.94); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 4px 2px; border-radius: 10px;
+    }
+    .nav-btn.active { color: var(--accent-bright); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    .shimmer {
+      height: 84px; border-radius: var(--radius); margin-bottom: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%; animation: sh 1.2s infinite;
+    }
+    @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    #toast {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      background: #059669; color: #fff; padding: 11px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); display: none; z-index: 100;
+    }
   </style>
 </head>
 <body>
-  <div id="loader">
-    <div class="spinner"></div>
-    <div style="font-weight:700;color:#86efac;">Decentralised Network</div>
-    <div id="status" style="font-size:13px;color:#a7f3d0;margin-top:6px;">Connecting securely...</div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">DN</div>
+      <div>
+        <div class="brand-title">Decentralised Network</div>
+        <div class="brand-sub">Campus Communities &amp; Opportunities</div>
+      </div>
+    </div>
+    <span id="member_badge" class="pill">Syncing...</span>
   </div>
-  <iframe id="frame" allow="clipboard-read; clipboard-write"></iframe>
+
+  <div id="view_network">
+    <div class="shimmer"></div>
+    <div class="shimmer" style="height:140px;"></div>
+  </div>
+  <div id="view_opps" style="display:none;"></div>
+  <div id="view_colleges" style="display:none;"></div>
+  <div id="view_profile" style="display:none;"></div>
+
+  <nav class="nav">
+    <div class="nav-btn active" onclick="switchTab('network', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.4 7.5 6.6 16.5M13.6 7.5l3.8 9M8 19h8"/></svg>
+      <span>Your Network</span>
+    </div>
+    <div class="nav-btn" onclick="switchTab('opps', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>
+      <span>Opportunities</span>
+    </div>
+    <div class="nav-btn" onclick="switchTab('colleges', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+      <span>Colleges</span>
+    </div>
+    <div class="nav-btn" onclick="switchTab('profile', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      <span>Profile</span>
+    </div>
+  </nav>
+
+  <div id="toast"></div>
+
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
-    const initData = tg?.initData || '';
-    async function boot() {
+
+    const INIT_DATA = tg?.initData || new URLSearchParams(window.location.hash.replace(/^#/, '')).get('initData') || '';
+    const QS_TG = new URLSearchParams(window.location.search).get('tg_id') || '';
+    let API_BASE = '';
+    let STATE = null;
+
+    function haptic(type='light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch {}
+    }
+
+    function toast(msg, err=false) {
+      const el = document.getElementById('toast');
+      el.style.background = err ? '#dc2626' : '#059669';
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 3200);
+    }
+
+    function copyText(txt, label='Copied!') {
+      navigator.clipboard?.writeText(txt);
+      haptic('medium');
+      toast(label);
+    }
+
+    function switchTab(name, el) {
+      haptic('light');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      ['network', 'opps', 'colleges', 'profile'].forEach(t => {
+        document.getElementById('view_' + t).style.display = (t === name) ? 'block' : 'none';
+      });
+    }
+
+    async function resolveBackend() {
+      if (API_BASE) return API_BASE;
+      if (location.hostname !== 'pocomon9.github.io' && !location.hostname.endsWith('.github.io')) {
+        API_BASE = '';
+        return API_BASE;
+      }
+      const urls = [
+        'https://raw.githubusercontent.com/pocomon9/decentralised-network-bot/main/docs/backend.json?t=' + Date.now(),
+        './backend.json?t=' + Date.now(),
+      ];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j.url && j.url.startsWith('https://')) {
+              API_BASE = j.url.replace(/\/+$/, '');
+              return API_BASE;
+            }
+          }
+        } catch {}
+      }
+      throw new Error('Live server is rotating. Please retry in a few seconds.');
+    }
+
+    async function api(path, method='GET', body=null) {
+      const base = await resolveBackend();
+      const sep = path.includes('?') ? '&' : '?';
+      const url = base + path + (QS_TG ? `${sep}tg_id=${encodeURIComponent(QS_TG)}` : '');
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': INIT_DATA },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      return data;
+    }
+
+    async function load() {
       try {
-        const res = await fetch('./backend.json?t=' + Date.now(), { cache: 'no-store' });
-        const cfg = await res.json();
-        const url = (cfg.url || '').replace(/\/+$/, '');
-        if (!url.startsWith('https://')) throw new Error('Server starting up...');
-        const frame = document.getElementById('frame');
-        frame.src = url + '/app#initData=' + encodeURIComponent(initData);
-        frame.onload = () => {
-          document.getElementById('loader').style.display = 'none';
-          frame.style.display = 'block';
-        };
+        const d = await api('/api/me');
+        STATE = d;
+        if (!d.registered) {
+          document.getElementById('member_badge').textContent = 'Guest';
+          document.getElementById('view_network').innerHTML = `
+            <div class="card hero">
+              <h3 class="card-title">Complete Registration First</h3>
+              <p class="sub" style="margin-top:6px;">Open the bot and tap <b>Join Network</b> to register your student profile, then reopen this WebApp.</p>
+            </div>`;
+          return;
+        }
+        document.getElementById('member_badge').textContent = d.user.member_id;
+        renderNetwork(d);
+        renderOpps(d.opportunities || []);
+        renderCollegesUI();
+        renderProfile(d.user);
       } catch (e) {
-        document.getElementById('status').textContent = 'Reconnecting to live server...';
-        setTimeout(boot, 2500);
+        document.getElementById('member_badge').textContent = 'Reconnecting';
+        document.getElementById('view_network').innerHTML = `
+          <div class="card">
+            <div class="card-hdr"><h3 class="card-title">Connection Status</h3><span class="pill warn">Retry</span></div>
+            <p class="muted">${e.message}</p>
+            <button onclick="API_BASE='';load()">Retry Now</button>
+          </div>`;
       }
     }
-    boot();
+
+    function renderNetwork(d) {
+      const el = document.getElementById('view_network');
+      if (!d.network) {
+        const pend = d.pending_request
+          ? `<div class="card hero"><div class="card-hdr"><h3 class="card-title">Pending Request</h3><span class="pill warn">WAITING</span></div><p class="sub">Waiting for leader approval to join <b>${d.pending_request.community_name}</b> (<code>${d.pending_request.community_code}</code>).</p></div>`
+          : '';
+        el.innerHTML = pend + `
+          <div class="card hero">
+            <h3 class="card-title">🌐 Your Network Rules</h3>
+            <p class="sub" style="margin:6px 0 0;">• <b>1 User = 1 Community</b><br>• Anyone can form a community (multiple per campus allowed)<br>• Communities ≥ 15 days old with &lt; 30 members are eliminated &amp; members combine</p>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><h3 class="card-title">🔑 Join Community</h3><span class="pill">By Unique ID</span></div>
+            <input id="join_code" placeholder="Enter Unique Community ID (e.g. DN-COM-1042)" />
+            <button onclick="joinComm()">Send Join Request</button>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><h3 class="card-title">🚀 Create Community</h3><span class="pill">Open Campus</span></div>
+            <input id="c_name" placeholder="Community Name" />
+            <textarea id="c_desc" placeholder="What is your community building?"></textarea>
+            <select id="c_plat"><option>Telegram</option><option>WhatsApp</option><option>Discord</option></select>
+            <input id="c_link" placeholder="Group Invite Link (optional)" />
+            <input id="c_act" placeholder="Focus / Activities (Hackathons, Web3, AI/ML)" />
+            <button onclick="createComm()">Create Community</button>
+          </div>`;
+        return;
+      }
+
+      const n = d.network, p = d.permissions;
+      const pct = Math.min(100, Math.round((n.member_count / 30) * 100));
+      let html = `
+        <div class="card hero">
+          <div class="card-hdr">
+            <h3 class="card-title">${n.name}</h3>
+            <span class="code-box" onclick="copyText('${n.community_code}','Copied ID ${n.community_code}!')">${n.community_code} 📋</span>
+          </div>
+          <div class="sub">👑 Leader: <b>${n.leader_name}</b> • 🏷 Role: <b>${p.my_role}</b></div>
+          <div class="muted" style="margin-top:3px;">🏫 ${n.college_name}</div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="row" style="justify-content:space-between;">
+            <span class="muted">👥 <b>${n.member_count} / 30</b> members</span>
+            <span class="pill ${n.at_risk ? 'warn' : ''}">${n.at_risk ? `${n.days_left}d left for 30+` : 'Verified 30+'}</span>
+          </div>
+          ${!p.is_leader ? `<button class="danger" style="margin-top:10px;" onclick="leaveComm()">Leave Community</button>` : ''}
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">📢 Latest Updates</h3><span class="pill">${n.updates.length}</span></div>
+          ${p.can_post ? `<input id="u_title" placeholder="Update Title" /><textarea id="u_body" placeholder="Write an update for your community..."></textarea><button style="margin-bottom:10px;" onclick="postUpd()">Post Latest Update</button>` : ''}
+          ${n.updates.length ? n.updates.map(u => `
+            <div class="list-item" style="display:block;">
+              <div class="row" style="justify-content:space-between;"><b>${u.title}</b><span class="muted">${u.created_at}</span></div>
+              <div style="font-size:13.5px;margin:4px 0;">${u.body}</div>
+              <div class="muted">— ${u.author_name}</div>
+            </div>`).join('') : '<p class="muted">No updates posted yet.</p>'}
+        </div>`;
+
+      if (p.can_approve && n.pending_requests.length) {
+        html += `<div class="card"><div class="card-hdr"><h3 class="card-title">📥 Join Requests</h3><span class="pill warn">${n.pending_requests.length}</span></div>` +
+          n.pending_requests.map(r => `
+            <div class="list-item" style="display:block;">
+              <div><b>${r.full_name}</b> <span class="muted">(${r.member_id} • ${r.telegram_username})</span></div>
+              <div class="row" style="margin-top:8px;">
+                <button onclick="revReq('${r.membership_id}','APPROVED')">Accept</button>
+                <button class="danger" onclick="revReq('${r.membership_id}','REJECTED')">Reject</button>
+              </div>
+            </div>`).join('') + `</div>`;
+      }
+
+      html += `<div class="card"><div class="card-hdr"><h3 class="card-title">👥 Members &amp; Leader</h3><span class="pill">${n.member_count}</span></div>` +
+        n.members.map(m => {
+          const initials = (m.full_name || 'DN').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+          return `<div class="list-item" style="display:block;">
+            <div class="row">
+              <div class="avatar">${initials}</div>
+              <div style="flex:1;">
+                <div>${m.is_leader ? '👑 ' : ''}<b>${m.full_name}</b></div>
+                <div class="muted">${m.role_name}${m.permissions?.length && !m.is_leader ? ' • ' + m.permissions.join(', ') : ''}</div>
+              </div>
+            </div>
+            ${(p.can_roles || p.is_leader) && !m.is_leader ? `
+              <div class="row" style="margin-top:8px;">
+                <select id="role_${m.membership_id}" style="margin:0;">${d.roles_catalog.filter(r=>r!=='Community Leader').map(r=>`<option ${m.role_name===r?'selected':''}>${r}</option>`).join('')}</select>
+                <button class="sec sm" onclick="setRole('${m.membership_id}')">Assign</button>
+              </div>` : ''}
+          </div>`;
+        }).join('') + `</div>`;
+      el.innerHTML = html;
+    }
+
+    function renderOpps(opps) {
+      document.getElementById('view_opps').innerHTML = opps.length
+        ? opps.map(o => `<div class="card"><div class="card-hdr"><h3 class="card-title">${o.title}</h3><span class="pill">${o.status}</span></div><div class="sub">${o.category}</div><p class="muted" style="margin:6px 0 0;">${o.description}</p>${o.registration_info ? `<div class="sub" style="margin-top:6px;">${o.registration_info}</div>` : ''}</div>`).join('')
+        : '<div class="card"><p class="muted">No opportunities published yet.</p></div>';
+    }
+
+    function renderCollegesUI() {
+      document.getElementById('view_colleges').innerHTML = `
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">🏫 Global College Directory</h3>
+          <input id="col_q" placeholder="Search college name, city, or alias..." oninput="searchCollegesLive()" />
+          <div id="col_results" class="muted">Type at least 2 characters to search 5,400+ colleges...</div>
+        </div>`;
+    }
+
+    let colTimer = null;
+    function searchCollegesLive() {
+      clearTimeout(colTimer);
+      const q = document.getElementById('col_q').value.trim();
+      if (q.length < 2) { document.getElementById('col_results').innerHTML = 'Type at least 2 characters...'; return; }
+      colTimer = setTimeout(async () => {
+        try {
+          const r = await api('/api/colleges?q=' + encodeURIComponent(q));
+          document.getElementById('col_results').innerHTML = r.colleges.length
+            ? r.colleges.map(c => `<div class="list-item" style="display:block;"><b>${c.name}</b><div class="muted">${c.city}, ${c.state}, ${c.country}</div></div>`).join('')
+            : 'No matching colleges found.';
+        } catch (e) { document.getElementById('col_results').textContent = e.message; }
+      }, 250);
+    }
+
+    function renderProfile(u) {
+      const pct = Math.min(100, Math.round((u.ref_colleges / 3) * 100));
+      const waMsg = `Hey! We're building *Decentralised Network* — the biggest connection with the biggest decentralised network of student communities, earning opportunities, hackathons & bounties!\n\nJoin here: ${u.referral_link}\nReferral Code: ${u.referral_code}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      document.getElementById('view_profile').innerHTML = `
+        <div class="card hero">
+          <div class="card-hdr"><h3 class="card-title">${u.full_name}</h3><span class="pill">${u.role}</span></div>
+          <div class="sub">🆔 Member ID: <b>${u.member_id}</b></div>
+          <div class="muted" style="margin-top:4px;">🏫 ${u.college}<br>📍 ${u.location}<br>🎓 ${u.course} • ${u.department}</div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><h3 class="card-title">🤝 Referrals &amp; Earning Network</h3><span class="code-box" onclick="copyText('${u.referral_code}','Copied Referral Code!')">${u.referral_code} 📋</span></div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="muted" style="margin-bottom:10px;"><b>${u.ref_colleges} / 3</b> distinct colleges (${u.ref_total} total referrals)</div>
+          <button onclick="window.open('${waUrl}','_blank')">Share on WhatsApp</button>
+        </div>`;
+    }
+
+    async function joinComm() {
+      try { const r = await api('/api/network/join', 'POST', { community_code: document.getElementById('join_code').value }); haptic('medium'); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function createComm() {
+      try {
+        const r = await api('/api/network/create', 'POST', {
+          name: document.getElementById('c_name').value,
+          description: document.getElementById('c_desc').value,
+          platform: document.getElementById('c_plat').value,
+          invite_link: document.getElementById('c_link').value,
+          activities: document.getElementById('c_act').value,
+        });
+        haptic('medium'); toast(r.message); load();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function postUpd() {
+      try { const r = await api('/api/network/update', 'POST', { title: document.getElementById('u_title').value, body: document.getElementById('u_body').value }); haptic('medium'); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function revReq(id, dec) {
+      try { const r = await api('/api/network/request', 'POST', { membership_id: id, decision: dec }); haptic('medium'); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function setRole(id) {
+      const role = document.getElementById('role_' + id).value;
+      const perms = role === 'Co-Leader' ? ['post_updates','approve_requests','manage_roles'] : (role.includes('Lead') ? ['post_updates','approve_requests'] : []);
+      try { const r = await api('/api/network/role', 'POST', { membership_id: id, role_name: role, permissions: perms }); haptic('medium'); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    async function leaveComm() {
+      try { const r = await api('/api/network/leave', 'POST', {}); toast(r.message); load(); } catch (e) { toast(e.message, true); }
+    }
+    load();
   </script>
 </body>
 </html>
