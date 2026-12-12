@@ -82,13 +82,13 @@ async def _render_hackathon1_menu(tg_id: int) -> tuple[str, InlineKeyboardMarkup
         text = (
             f"🎄 <b>Hackathon 1: {HACKATHON_TITLE}</b>\n"
             f"📅 <b>Winner Decided:</b> {HACKATHON_1_DEADLINE}\n\n"
-            "🔒 <b>Community Members Only:</b>\n"
-            "To enter a Hackathon ID or participate, you must first join or create a community in <b>Your Network</b>!\n\n"
-            "<i>This helps our student communities grow together.</i>"
+            "• Anyone registered can <b>Enter Someone's Hackathon ID</b> right now.\n"
+            "• To <b>Participate</b> and get your own Unique Hackathon ID, join or create a community in <b>Your Network</b> first!\n"
         )
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
-                [InlineKeyboardButton(text="Open Your Network", callback_data="menu:your_network")],
+                [InlineKeyboardButton(text="Enter Someone's Hackathon ID", callback_data="hack:enter_id")],
+                [InlineKeyboardButton(text="Open Your Network (To Participate)", callback_data="menu:your_network")],
                 [InlineKeyboardButton(text="Hackathon Rewards", callback_data="hack:rewards")],
                 [InlineKeyboardButton(text="Back to Hackathons", callback_data="menu:hackathon")],
             ]
@@ -221,9 +221,8 @@ async def cb_hackathon_rewards(callback: CallbackQuery) -> None:
 async def cb_hack_enter_id(callback: CallbackQuery, state: FSMContext) -> None:
     async with get_db_session() as session:
         user = await get_user_by_telegram_id(session, callback.from_user.id)
-        ov = await get_hackathon_overview(session, user) if user else {"is_community_member": False}
-    if not ov["is_community_member"]:
-        await callback.answer("Join a community in Your Network first!", show_alert=True)
+    if not user:
+        await callback.answer("Please register via Join Network first!", show_alert=True)
         return
     await state.set_state(HackathonStates.waiting_entry_code)
     if callback.message:

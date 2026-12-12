@@ -102,14 +102,7 @@ async def submit_hackathon_code_entry(
     voter_user: User,
     hackathon_code: str,
 ) -> tuple[HackathonParticipant, User]:
-    """Allow an active community member to enter someone else's Unique Hackathon ID once."""
-    active = await get_user_active_membership(session, voter_user.id)
-    if not active:
-        raise ValueError(
-            "Only active Community Members can enter a Hackathon ID! "
-            "Join or create a community in Your Network first."
-        )
-
+    """Allow any registered user to enter someone else's Unique Hackathon ID once."""
     code_clean = hackathon_code.strip().upper()
     part = (
         await session.execute(

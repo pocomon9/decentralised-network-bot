@@ -476,14 +476,14 @@
               <span class="muted" style="font-size:11.5px;word-break:break-all;"><code>/hakathon1</code> link for your website</span>
               <span class="code-btn" onclick="copyText('${h1Link}','Copied Hackathon 1 link!')">Copy Bot Link</span>
             </div>
-            ${h.is_community_member ? `
-              <div style="margin-bottom:12px;">
-                <label>Enter Someone's Unique Hackathon ID</label>
-                <div class="row">
-                  <input id="hack_entry_code" placeholder="e.g. DN-HACK-1042" style="margin:0;" />
-                  <button class="sec sm" onclick="enterHackathonCode()">Submit ID</button>
-                </div>
+            <div style="margin-bottom:12px;">
+              <label>Enter Someone's Unique Hackathon ID</label>
+              <div class="row">
+                <input id="hack_entry_code" placeholder="e.g. DN-HACK-1042" style="margin:0;" />
+                <button class="sec sm" onclick="enterHackathonCode()">Submit ID</button>
               </div>
+            </div>
+            ${h.is_community_member ? `
               <div style="padding-top:10px;border-top:1px solid var(--border);">
                 ${my
                   ? `<div class="row" style="justify-content:space-between;margin-bottom:8px;"><span>Your ID: <span class="code-btn" onclick="copyText('${my.hackathon_code}','Copied ${my.hackathon_code}')">${my.hackathon_code} • Copy</span></span><span class="pill accent">${my.score} entered</span></div>`

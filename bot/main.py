@@ -7,6 +7,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import BotCommand
 
 from bot.handlers.admin import router as admin_router
 from bot.handlers.colleges import router as colleges_router
@@ -89,6 +90,15 @@ async def run_polling() -> None:
 
     tasks = []
     await bot.delete_webhook(drop_pending_updates=False)
+    await bot.set_my_commands(
+        [
+            BotCommand(command="start", description="Open Baylight Main Menu"),
+            BotCommand(command="hakathon", description="View Current Hackathons"),
+            BotCommand(command="hakathon1", description="Hackathon 1: Giftcard Networking"),
+            BotCommand(command="hakathon2", description="Hackathon 2: Open-Source Weekend Fest"),
+            BotCommand(command="help", description="Help & Support"),
+        ]
+    )
     tasks.append(dp.start_polling(bot))
 
     admin_bot = None
