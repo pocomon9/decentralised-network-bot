@@ -1,17 +1,17 @@
 {
-  "url": "https://wars-prediction-africa-snapshot.trycloudflare.com",
+  "url": "https://appointment-gallery-frequent-ten.trycloudflare.com",
   "urls": [
+    {
+      "url": "https://appointment-gallery-frequent-ten.trycloudflare.com",
+      "profile": "profile-3-analyse99km",
+      "updated_at": "2026-12-22T23:10:50.482939+00:00"
+    },
     {
       "url": "https://wars-prediction-africa-snapshot.trycloudflare.com",
       "profile": "profile-2-sifihub",
       "updated_at": "2026-12-22T22:10:19.020287+00:00"
-    },
-    {
-      "url": "https://deliver-effects-pursuant-butter.trycloudflare.com",
-      "profile": "profile-1-pocomon9",
-      "updated_at": "2026-12-22T21:09:12.169868+00:00"
     }
   ],
-  "profile": "profile-2-sifihub",
-  "updated_at": "2026-12-22T22:10:19.020287+00:00"
+  "profile": "profile-3-analyse99km",
+  "updated_at": "2026-12-22T23:10:50.482939+00:00"
 }
